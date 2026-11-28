@@ -16,6 +16,7 @@ const icones = {
   fechar: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   ajuda: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>',
   trocar: '<svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
+  nota: '<svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5"/></svg>',
   pessoas: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15 14.6c2.3-.2 4.4 1 5 4.4"/></svg>',
   anterior: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   proximo: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
@@ -45,6 +46,11 @@ function numeroOuNada(valor) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 const numero = (v) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+
+/** Texto digitado pela pessoa, seguro para colocar no HTML. */
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
 
 function textoSerie(serie, tempo) {
   const reps = tempo ? `${serie.reps} s` : `${serie.reps}`;
@@ -324,6 +330,20 @@ function cartaoAcademiaCheia(sessao) {
     </section>`;
 }
 
+function cartaoNotas(dados, sessao) {
+  const anterior = [...dados.historico].reverse().find((t) => t.treino === sessao.treino && t.nota);
+  return `
+    <section class="vidro cartao">
+      <div class="cartao-topo">
+        <span class="cartao-icone roxo">${icones.nota}</span>
+        <h2>Notas do treino</h2>
+      </div>
+      ${anterior ? `<p class="nota">Último treino ${sessao.treino}: “${escapar(anterior.nota)}”</p>` : ""}
+      <textarea class="campo-nota" data-campo="nota" rows="3" aria-label="Notas do treino"
+        placeholder="Ex.: banco na altura 3, ombro incomodou no supino…">${escapar(sessao.nota)}</textarea>
+    </section>`;
+}
+
 function cartaoExercicio(dados, sessao, i, posicao) {
   const p = exercicio(sessao, i);
   const e = sessao.exercicios[i];
@@ -405,6 +425,7 @@ function htmlAtivo(dados, sessao) {
       ${sessao.aquecimento ? cartaoAquecimento(sessao) : ""}
       <p class="dica">Termine cada série sentindo que ainda faria mais 2 repetições.</p>
       ${lista}
+      ${cartaoNotas(dados, sessao)}
       <section class="rodape-treino">${rodape}</section>
     </div>`;
 }
@@ -472,9 +493,126 @@ function htmlFoco(dados, sessao) {
     </div>`;
 }
 
+/* ============================================================
+   Resumo pós-treino
+   ============================================================ */
+
+let resumoIndice = null; // posição no histórico do treino que acabou de ser concluído
+
+/** Texto de repetições do plano para um exercício (original ou substituto). */
+function repsDoPlano(letra, nome) {
+  const p = TREINOS[letra].exercicios.find((x) => x.nome === nome || x.substituto === nome);
+  return p?.reps ?? "10";
+}
+
+/** Última vez ANTES de um treino do histórico (para comparar). */
+function ultimaVezAntes(dados, nome, limite) {
+  for (let k = limite - 1; k >= 0; k--) {
+    const ex = dados.historico[k].exercicios.find((e) => e.nome === nome && e.series.length);
+    if (ex) return ex.series;
+  }
+  return null;
+}
+
+const maiorCarga = (series) => Math.max(0, ...series.map((s) => s.carga ?? 0));
+const somaReps = (series) => series.reduce((t, s) => t + s.reps, 0);
+
+/** Números do treino: tempo, volume, séries, o que melhorou e onde subir a carga. */
+export function calcularResumo(dados, indice) {
+  const treino = dados.historico[indice];
+  const resumo = {
+    minutos: Math.max(1, Math.round((treino.fim - treino.inicio) / 60000)),
+    volume: 0,
+    series: 0,
+    seriesPlano: 0,
+    melhorias: [],
+    primeiraVez: [],
+    subirCarga: [],
+  };
+
+  for (const ex of treino.exercicios) {
+    const reps = repsDoPlano(treino.treino, ex.nome);
+    const tempo = ehTempo(reps);
+    resumo.series += ex.series.length;
+    resumo.seriesPlano += ex.numSeries ?? ex.series.length;
+    if (!ex.series.length) continue;
+    if (!tempo) resumo.volume += ex.series.reduce((t, s) => t + (s.carga ?? 0) * s.reps, 0);
+
+    const antes = ultimaVezAntes(dados, ex.nome, indice);
+    if (!antes) {
+      resumo.primeiraVez.push(ex.nome);
+    } else {
+      const [cargaAntes, cargaAgora] = [maiorCarga(antes), maiorCarga(ex.series)];
+      const [repsAntes, repsAgora] = [somaReps(antes), somaReps(ex.series)];
+      if (cargaAgora > cargaAntes) {
+        resumo.melhorias.push(`${ex.nome}: ${numero(cargaAntes)} → <strong>${numero(cargaAgora)} kg</strong>`);
+      } else if (cargaAgora === cargaAntes && repsAgora > repsAntes) {
+        const unidade = tempo ? "segundos" : "repetições";
+        resumo.melhorias.push(`${ex.nome}: <strong>+${repsAgora - repsAntes} ${unidade}</strong> no total`);
+      }
+    }
+
+    const bateuTudo = ex.series.length >= 2 && ex.series.every((s) => s.reps >= alvo(reps));
+    if (bateuTudo && !tempo) resumo.subirCarga.push(ex.nome);
+  }
+  return resumo;
+}
+
+function htmlResumo(dados, indice) {
+  const treino = dados.historico[indice];
+  const info = SESSOES[treino.treino];
+  const r = calcularResumo(dados, indice);
+  const tempoTexto = r.minutos >= 60 ? `${Math.floor(r.minutos / 60)} h ${r.minutos % 60} min` : `${r.minutos} min`;
+
+  const lista = (itens) => `<ul class="resumo-lista">${itens.map((t) => `<li>${t}</li>`).join("")}</ul>`;
+
+  let melhorou;
+  if (r.melhorias.length) {
+    melhorou = lista(r.melhorias);
+  } else if (r.primeiraVez.length === treino.exercicios.filter((e) => e.series.length).length) {
+    melhorou = `<p>Primeiro treino ${treino.treino} registrado! Agora o app tem a sua base para comparar da próxima vez.</p>`;
+  } else {
+    melhorou = `<p>Mesmo nível da última vez. Constância também é evolução.</p>`;
+  }
+
+  return `
+    <div class="resumo">
+      <header class="resumo-topo">
+        <span class="resumo-medalha">${icones.fogo}</span>
+        <h1 class="titulo-tela">Treino concluído!</h1>
+        <p class="subtitulo">${info.titulo} · ${info.detalhe}</p>
+      </header>
+      <div class="resumo-numeros">
+        <div class="vidro"><strong>${tempoTexto}</strong><span>tempo</span></div>
+        <div class="vidro"><strong>${numero(r.volume)} kg</strong><span>volume</span></div>
+        <div class="vidro"><strong>${r.series}/${r.seriesPlano}</strong><span>séries</span></div>
+      </div>
+      <div class="lista-cartoes">
+        <section class="vidro cartao cartao-destaque">
+          <h2>O que melhorou</h2>
+          ${melhorou}
+        </section>
+        ${r.subirCarga.length ? `
+        <section class="vidro cartao">
+          <h2>Próxima vez: suba a carga</h2>
+          <p>Você fez todas as repetições em:</p>
+          ${lista(r.subirCarga)}
+        </section>` : ""}
+        ${treino.nota ? `
+        <section class="vidro cartao">
+          <h2>Sua nota</h2>
+          <p>“${escapar(treino.nota)}”</p>
+        </section>` : ""}
+        <p class="nota resumo-explica">Volume = soma de carga × repetições de todas as séries (sem contar exercícios de tempo).</p>
+        <div class="acoes"><button class="botao" data-acao="resumo-fechar">Ir para Hoje</button></div>
+      </div>
+    </div>`;
+}
+
 export function htmlTreino() {
   const dados = ler();
   const sessao = dados.sessaoAtiva;
+  if (!sessao && resumoIndice !== null && dados.historico[resumoIndice]) return htmlResumo(dados, resumoIndice);
   if (!sessao) return htmlEscolha(dados);
   return sessao.foco ? htmlFoco(dados, sessao) : htmlAtivo(dados, sessao);
 }
@@ -579,7 +717,8 @@ function terminarTreino(dados, guardar) {
       treino: sessao.treino,
       inicio: sessao.inicio,
       fim: Date.now(),
-      exercicios: sessao.exercicios.map((e) => ({ nome: e.nome, series: e.series })),
+      nota: sessao.nota?.trim() || "",
+      exercicios: sessao.exercicios.map((e) => ({ nome: e.nome, numSeries: e.numSeries, series: e.series })),
     });
     dados.feitos[sessao.data] = sessao.treino;
   }
@@ -667,14 +806,31 @@ export function acaoTreino(acao, botao) {
       break;
     case "voltar":
       break;
-    case "concluir-treino":
+    case "concluir-treino": {
       if (seriesFaltando(sessao) > 0 && confirmando !== "concluir") {
         confirmando = "concluir";
         return;
       }
       confirmando = null;
-      terminarTreino(dados, sessao.exercicios.some((x) => x.series.length));
+      const guardar = sessao.exercicios.some((x) => x.series.length);
+      terminarTreino(dados, guardar);
       salvar();
+      if (!guardar) {
+        location.hash = "#hoje";
+        return;
+      }
+      // Mostra o resumo, com faíscas saindo da medalha.
+      resumoIndice = dados.historico.length - 1;
+      window.scrollTo(0, 0);
+      setTimeout(() => {
+        const medalha = document.querySelector(".resumo-medalha");
+        if (medalha) faiscasNoBotao(medalha, 40);
+        if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+      }, 80);
+      return;
+    }
+    case "resumo-fechar":
+      resumoIndice = null;
       location.hash = "#hoje";
       return;
     case "cancelar-treino":
@@ -694,6 +850,11 @@ export function acaoTreino(acao, botao) {
 /** O que a pessoa digita nos campos de carga/repetições (sem redesenhar a tela). */
 export function entradaTreino(campo) {
   const sessao = ler().sessaoAtiva;
+  if (sessao && campo.dataset.campo === "nota") {
+    sessao.nota = campo.value.slice(0, 1000);
+    salvar();
+    return;
+  }
   const e = sessao?.exercicios[Number(campo.dataset.i)];
   if (!e) return;
   e.rascunho[campo.dataset.campo] = campo.value.replace(/[^\d.,]/g, "");

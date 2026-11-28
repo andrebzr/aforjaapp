@@ -71,7 +71,7 @@ conteudo.addEventListener("input", (evento) => {
 // Ao voltar para o app (ex.: abriu no dia seguinte), atualiza a tela —
 // menos se a pessoa estiver digitando num campo.
 document.addEventListener("visibilitychange", () => {
-  const digitando = document.activeElement?.matches?.("input");
+  const digitando = document.activeElement?.matches?.("input, textarea");
   if (document.visibilityState === "visible" && !digitando) mostrarAba(false);
 });
 
