@@ -2,6 +2,7 @@
 import { telas } from "./telas.js";
 import { criarFaiscas, menosMovimento as reduzir } from "./faiscas.js";
 import { retomarTreino } from "./treino.js";
+import { retomarCorrida } from "./corrida.js";
 
 const menosMovimento = reduzir();
 
@@ -85,7 +86,11 @@ function registrarOffline() {
   });
 }
 
+// Partes do app que mudam sozinhas (ex.: a corrida terminou) pedem para redesenhar.
+window.addEventListener("forja:redesenhar", () => mostrarAba(false));
+
 iniciarAbertura();
 mostrarAba();
 retomarTreino();
+retomarCorrida();
 registrarOffline();

@@ -6,6 +6,7 @@ import { sessaoDoDia, semanaDoPrograma } from "./hoje.js";
 import { abrirTanque, fecharTanque, prepararSom } from "./timer.js";
 import { faiscasNoBotao } from "./faiscas.js";
 import { abrirDicas, temDicas, fecharDicas } from "./execucao.js";
+import { manterTelaLigada } from "./tela.js";
 
 const AQUECIMENTO_SEGUNDOS = 5 * 60;
 
@@ -865,24 +866,9 @@ export function entradaTreino(campo) {
    Tela sempre ligada durante o treino + retomar depois de fechar
    ============================================================ */
 
-let trava = null;
-async function telaLigada(ligar) {
-  try {
-    if (ligar && "wakeLock" in navigator && !trava) {
-      trava = await navigator.wakeLock.request("screen");
-      trava.addEventListener("release", () => (trava = null));
-    } else if (!ligar && trava) {
-      await trava.release();
-      trava = null;
-    }
-  } catch {
-    trava = null;
-  }
+function telaLigada(ligar) {
+  manterTelaLigada("treino", ligar);
 }
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && ler().sessaoAtiva) telaLigada(true);
-});
 
 /** Chamado ao abrir o app: volta para o treino/descanso que estava em andamento. */
 export function retomarTreino() {

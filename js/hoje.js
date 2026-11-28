@@ -4,6 +4,7 @@ import {
   SEQUENCIA, SESSOES, TREINOS, CORRIDA_ETAPAS, CORRIDA_AQUECIMENTO_MIN,
   AGUA_META_ML, SONO_META, DESAFIO_CORRIDA, DESAFIOS_SURPRESA,
 } from "./plano.js";
+import { estadoCorrida, htmlCheckPanturrilha, acaoPanturrilha } from "./panturrilha.js";
 
 /* ============================================================
    Regras (sem HTML) — fáceis de testar
@@ -125,10 +126,11 @@ function barraProgresso(fracao, cor = "") {
   return `<div class="progresso ${cor}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>`;
 }
 
-function textoCorrida() {
-  const etapa = CORRIDA_ETAPAS[0]; // a troca de etapa chega com a tela de Corrida
+function textoCorrida(dados, agora) {
+  const n = estadoCorrida(dados, agora).etapa;
+  const etapa = CORRIDA_ETAPAS[n - 1];
   const total = CORRIDA_AQUECIMENTO_MIN * 2 + etapa.repeticoes * (etapa.correr + etapa.caminhar);
-  return `${etapa.repeticoes}x (${numero(etapa.correr)} min correndo + ${numero(etapa.caminhar)} min caminhando) · ~${numero(total, 0)} min com aquecimento`;
+  return `Etapa ${n}: ${etapa.repeticoes}x (${numero(etapa.correr)} min correndo + ${numero(etapa.caminhar)} min caminhando) · ~${numero(total, 0)} min com aquecimento`;
 }
 
 function textoMusculacao(letra) {
@@ -146,7 +148,7 @@ function cartaoTreino(dados, agora) {
 
   let texto;
   if (info.tipo === "musculacao") texto = textoMusculacao(info.treino);
-  else if (info.tipo === "corrida") texto = textoCorrida();
+  else if (info.tipo === "corrida") texto = textoCorrida(dados, agora);
   else if (info.tipo === "opcional") texto = "Se o corpo pedir: 20–30 min de corrida leve ou caminhada. Se não, descanse.";
   else texto = "Dia de recuperar. Uma rotina curta de alongamento e panturrilha já conta.";
 
@@ -162,7 +164,8 @@ function cartaoTreino(dados, agora) {
       <button class="botao-link" data-acao="desfazer-feito">Desfazer</button>`;
   } else if (info.tipo === "musculacao" || info.tipo === "corrida") {
     const destino = info.tipo === "musculacao" ? "#treino" : "#corrida";
-    const rotulo = info.tipo === "musculacao" && dados.sessaoAtiva ? "Continuar" : "Começar";
+    const emAndamento = info.tipo === "musculacao" ? dados.sessaoAtiva : dados.corridaAtiva;
+    const rotulo = emAndamento ? "Continuar" : "Começar";
     acoes = `
       <div class="acoes">
         <a class="botao" href="${destino}">${rotulo}</a>
@@ -295,6 +298,7 @@ export function htmlHoje() {
       <p class="data">${dataPorExtenso(agora)}</p>
     </header>
     <div class="lista-cartoes">
+      ${htmlCheckPanturrilha(dados, agora)}
       ${cartaoTreino(dados, agora)}
       ${cartaoAgua(dados, iso)}
       ${cartaoSono(dados, iso)}
@@ -307,6 +311,11 @@ export function acaoHoje(acao, botao) {
   const dados = ler();
   const agora = new Date();
   const iso = isoData(agora);
+
+  if (acaoPanturrilha(dados, acao, botao)) {
+    salvar();
+    return;
+  }
 
   switch (acao) {
     case "marcar-feito":

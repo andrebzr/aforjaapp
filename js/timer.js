@@ -15,22 +15,35 @@ export function prepararSom() {
   }
 }
 
-function bipar() {
+/**
+ * Toca uma sequência de bipes.
+ * Cada bipe: { freq (Hz), dur (s), pausa (s depois dele) }.
+ */
+export function bipes(lista) {
   if (!audio) return;
-  const t0 = audio.currentTime;
-  for (let i = 0; i < 3; i++) {
-    const inicio = t0 + i * 0.28;
+  let t = audio.currentTime + 0.02;
+  for (const { freq, dur, pausa = 0.08 } of lista) {
     const osc = audio.createOscillator();
     const volume = audio.createGain();
     osc.type = "sine";
-    osc.frequency.value = i === 2 ? 1320 : 880;
-    volume.gain.setValueAtTime(0.0001, inicio);
-    volume.gain.exponentialRampToValueAtTime(0.5, inicio + 0.02);
-    volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.2);
+    osc.frequency.value = freq;
+    volume.gain.setValueAtTime(0.0001, t);
+    volume.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+    volume.gain.setValueAtTime(0.5, t + Math.max(0.02, dur - 0.05));
+    volume.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(volume).connect(audio.destination);
-    osc.start(inicio);
-    osc.stop(inicio + 0.22);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+    t += dur + pausa;
   }
+}
+
+function bipar() {
+  bipes([
+    { freq: 880, dur: 0.2 },
+    { freq: 880, dur: 0.2 },
+    { freq: 1320, dur: 0.2 },
+  ]);
 }
 
 function formatar(segundos) {

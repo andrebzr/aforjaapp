@@ -1,6 +1,7 @@
 // Lista das abas do app. Cada uma tem título, o HTML e (se precisar) as ações dos botões.
 import { htmlHoje, acaoHoje } from "./hoje.js";
 import { htmlTreino, acaoTreino, entradaTreino } from "./treino.js";
+import { htmlCorrida, acaoCorrida } from "./corrida.js";
 
 const iconeFerramenta =
   '<svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5zM4 20l3-3"/></svg>';
@@ -26,10 +27,7 @@ function emConstrucao(titulo, subtitulo, texto) {
 export const telas = {
   hoje: { titulo: "Hoje", html: htmlHoje, acao: acaoHoje },
   treino: { titulo: "Treino", html: htmlTreino, acao: acaoTreino, entrada: entradaTreino },
-  corrida: {
-    titulo: "Corrida",
-    html: () => emConstrucao("Corrida", "Intervalos de corrida e caminhada", "Timer com bipes, GPS e o check da panturrilha."),
-  },
+  corrida: { titulo: "Corrida", html: htmlCorrida, acao: acaoCorrida },
   progresso: {
     titulo: "Progresso",
     html: () => emConstrucao("Progresso", "Sua evolução", "Histórico, recordes e conquistas."),

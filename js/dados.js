@@ -44,6 +44,8 @@ function dadosNovos() {
     sono: {},          // "2026-11-30": 7.5  (horas dormidas na noite anterior)
     historico: [],     // treinos de musculação concluídos: { data, treino, inicio, fim, exercicios }
     sessaoAtiva: null, // treino em andamento (para continuar se o app fechar)
+    corridas: [],      // corridas concluídas: { data, etapa, duracao, distancia, ..., panturrilha }
+    corridaAtiva: null, // corrida em andamento
   };
 }
 

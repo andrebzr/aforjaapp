@@ -2,7 +2,7 @@
 // Estratégia: responde na hora com a cópia guardada e, em segundo plano,
 // busca a versão nova (que aparece na próxima vez que abrir o app).
 
-const VERSAO = "forja-v7";
+const VERSAO = "forja-v8";
 const ARQUIVOS = [
   "./",
   "index.html",
@@ -17,6 +17,9 @@ const ARQUIVOS = [
   "js/timer.js",
   "js/faiscas.js",
   "js/execucao.js",
+  "js/corrida.js",
+  "js/panturrilha.js",
+  "js/tela.js",
   "icones/logo.svg",
   "fontes/manrope.woff2",
 ];

@@ -866,6 +866,119 @@ body.modo-foco .conteudo {
 .resumo-lista strong { color: var(--limao); }
 .resumo-explica { padding: 0 4px; }
 
+/* ---------- Corrida: início ---------- */
+.opcao-gps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--vidro-borda);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--texto-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.opcao-gps.ligado { border-color: rgba(61, 214, 255, 0.4); background: rgba(61, 214, 255, 0.08); color: var(--azul); }
+.opcao-gps svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.opcao-gps span { display: flex; flex-direction: column; }
+.opcao-gps strong { font-size: 15px; }
+.opcao-gps small { color: var(--texto-2); font-size: 12.5px; font-weight: 600; }
+.botao-serie svg { flex: none; }
+
+.etapas { margin: 0; padding: 0; list-style: none; }
+.etapas li {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 8px 14px;
+  border-left: 3px solid rgba(255, 255, 255, 0.1);
+  color: var(--texto-2);
+  font-size: 14px;
+}
+.etapas li span { color: var(--texto); font-weight: 800; font-size: 13px; }
+.etapas li.feita { border-left-color: rgba(198, 255, 61, 0.5); opacity: 0.7; }
+.etapas li.atual { border-left-color: var(--limao); color: var(--texto); }
+.etapas li.atual span { color: var(--limao); }
+
+.cartao-check { border-color: rgba(166, 107, 255, 0.45); }
+.cartao-check h2 { font-size: 20px !important; font-weight: 800 !important; }
+.cartao-alerta { border-color: rgba(255, 201, 61, 0.4); }
+.cartao-alerta h2 { color: var(--dourado); }
+.lista-alerta { margin: 0; padding-left: 20px; }
+.lista-alerta li { padding: 3px 0; font-size: 15px; }
+.lista-alerta li::marker { color: var(--dourado); }
+.detalhes-alerta summary {
+  min-height: 32px;
+  color: var(--dourado);
+  font-weight: 800;
+  cursor: pointer;
+}
+.detalhes-alerta .cartao-alerta { margin-top: 12px; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Corrida em andamento ---------- */
+.corrida-ativa { --cor-fase: var(--dourado); }
+.corrida-ativa[data-fase="correr"] { --cor-fase: var(--limao); }
+.corrida-ativa[data-fase="caminhar"] { --cor-fase: var(--azul); }
+.corrida-ativa[data-fase="pausa"] { --cor-fase: var(--texto-2); }
+.chip-gps {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--vidro-borda);
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.corrida-meio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+}
+.corrida-fase {
+  color: var(--cor-fase);
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 0 36px color-mix(in srgb, var(--cor-fase) 55%, transparent);
+  transition: color 0.3s ease;
+}
+.corrida-detalhe { color: var(--texto-2); font-size: 15px; font-weight: 600; }
+.corrida-tempo {
+  margin-top: 14px;
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.corrida-bloco { margin-top: 8px; color: var(--cor-fase); font-size: 18px; font-weight: 800; }
+.corrida-total > * + * { margin-top: 6px; }
+.corrida-total .progresso span { background: var(--cor-fase); box-shadow: 0 0 12px var(--cor-fase); transition: width 0.25s linear; }
+.corrida-total .nota { text-align: center; font-variant-numeric: tabular-nums; }
+.corrida-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.corrida-numeros div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 4px;
+  border-radius: 16px;
+  background: var(--vidro-fundo);
+  border: 1px solid var(--vidro-borda);
+}
+.corrida-numeros strong { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.corrida-numeros span { color: var(--texto-2); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
 /* ---------- Como executar ---------- */
 .botao-dicas {
   display: inline-flex;
