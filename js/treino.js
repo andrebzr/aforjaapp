@@ -10,6 +10,10 @@ const AQUECIMENTO_SEGUNDOS = 5 * 60;
 const icones = {
   check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   fogo: '<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.4-5 .3 1.6 1 2.5 2 3 0-3 .6-5.6.6-8z"/></svg>',
+  foco: '<svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  fechar: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  anterior: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  proximo: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
 };
 
 /* ============================================================
@@ -167,31 +171,52 @@ function cartaoExercicio(dados, sessao, i) {
       </button>`;
   }
 
-  // Última vez + sugestão de carga
+  return `
+    <section class="vidro cartao exercicio aberto">
+      <div class="ex-cabeca">
+        <span class="ex-numero">${i + 1}</span>
+        <div class="cartao-titulos">
+          <h2>${p.nome}</h2>
+          <p class="nota">${p.equipamento} · ${meta}</p>
+        </div>
+      </div>
+      ${htmlHistorico(dados, p)}
+      ${htmlSeriesFeitas(e, tempo)}
+      ${completo ? `<p class="nota nota-ok">Exercício completo!</p>` : `<p class="ex-serie">Série ${e.series.length + 1} de ${e.numSeries}</p>${htmlEditor(p, e, i)}`}
+      ${e.series.length ? `<button class="botao-link" data-acao="desfazer-serie" data-i="${i}">Desfazer última série</button>` : ""}
+    </section>`;
+}
+
+/** Carga da última vez + sugestão de subir a carga. */
+function htmlHistorico(dados, p) {
+  const tempo = ehTempo(p.reps);
   const ultima = ultimaVez(dados, p.nome);
-  let historico = tempo
-    ? `<p class="nota">Primeira vez: segure com o corpo alinhado e pare antes de perder a postura.</p>`
-    : `<p class="nota">Primeira vez: escolha uma carga em que sobrariam ~2 repetições.</p>`;
-  if (ultima) {
-    const quando = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" }).format(deIso(ultima.data));
-    historico = `<p class="nota">Última vez (${quando}): <strong>${ultima.series.map((s) => textoSerie(s, tempo)).join(" · ")}</strong></p>`;
-    const bateuTudo = ultima.series.length >= 2 && ultima.series.every((s) => s.reps >= alvo(p.reps));
-    if (bateuTudo && !tempo) {
-      historico += `<p class="nota nota-ok">Você completou todas as repetições da última vez: tente subir um pouco a carga.</p>`;
-    }
+  if (!ultima) {
+    return tempo
+      ? `<p class="nota">Primeira vez: segure com o corpo alinhado e pare antes de perder a postura.</p>`
+      : `<p class="nota">Primeira vez: escolha uma carga em que sobrariam ~2 repetições.</p>`;
   }
+  const quando = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" }).format(deIso(ultima.data));
+  let html = `<p class="nota">Última vez (${quando}): <strong>${ultima.series.map((s) => textoSerie(s, tempo)).join(" · ")}</strong></p>`;
+  const bateuTudo = ultima.series.length >= 2 && ultima.series.every((s) => s.reps >= alvo(p.reps));
+  if (bateuTudo && !tempo) {
+    html += `<p class="nota nota-ok">Você completou todas as repetições da última vez: tente subir um pouco a carga.</p>`;
+  }
+  return html;
+}
 
-  const feitas = e.series.length
-    ? `<ol class="series-feitas">${e.series
-        .map((s, k) => `<li><span>${k + 1}ª</span>${textoSerie(s, tempo)}</li>`)
-        .join("")}</ol>`
-    : "";
+function htmlSeriesFeitas(e, tempo) {
+  if (!e.series.length) return "";
+  return `<ol class="series-feitas">${e.series
+    .map((s, k) => `<li><span>${k + 1}ª</span>${textoSerie(s, tempo)}</li>`)
+    .join("")}</ol>`;
+}
 
+/** Campos de carga e repetições + botão "Concluir série". */
+function htmlEditor(p, e, i) {
   const r = e.rascunho;
-  const editor = completo
-    ? `<p class="nota nota-ok">Exercício completo!</p>`
-    : `
-      <p class="ex-serie">Série ${e.series.length + 1} de ${e.numSeries}</p>
+  const tempo = ehTempo(p.reps);
+  return `
       <div class="editor">
         <div class="campo">
           <label for="carga-${i}">Carga (kg)${usaHalter(p.equipamento) ? " <small>cada halter</small>" : ""}</label>
@@ -211,21 +236,6 @@ function cartaoExercicio(dados, sessao, i) {
         </div>
       </div>
       <button class="botao botao-serie" data-acao="concluir-serie" data-i="${i}">${icones.check}Concluir série</button>`;
-
-  return `
-    <section class="vidro cartao exercicio aberto">
-      <div class="ex-cabeca">
-        <span class="ex-numero">${i + 1}</span>
-        <div class="cartao-titulos">
-          <h2>${p.nome}</h2>
-          <p class="nota">${p.equipamento} · ${meta}</p>
-        </div>
-      </div>
-      ${historico}
-      ${feitas}
-      ${editor}
-      ${e.series.length ? `<button class="botao-link" data-acao="desfazer-serie" data-i="${i}">Desfazer última série</button>` : ""}
-    </section>`;
 }
 
 function htmlAtivo(dados, sessao) {
@@ -260,6 +270,7 @@ function htmlAtivo(dados, sessao) {
       <p class="rotulo">Treino em andamento</p>
       <h1 class="titulo-tela">${info.titulo}</h1>
       <p class="subtitulo">${info.detalhe} · ${faltam ? `faltam ${faltam} séries` : "todas as séries feitas!"}</p>
+      <button class="botao botao-sec botao-foco" data-acao="foco-entrar">${icones.foco}Modo foco</button>
     </header>
     <div class="lista-cartoes">
       ${outroDia ? `<section class="vidro cartao"><p class="nota nota-aviso">Este treino foi começado ${dataTexto} e não foi concluído.</p></section>` : ""}
@@ -270,9 +281,73 @@ function htmlAtivo(dados, sessao) {
     </div>`;
 }
 
+/* ============================================================
+   Modo foco: tela cheia só com o exercício atual
+   ============================================================ */
+
+function htmlFoco(dados, sessao) {
+  const plano = TREINOS[sessao.treino];
+  const total = sessao.exercicios.length;
+  const i = sessao.atual;
+  const p = plano.exercicios[i];
+  const e = sessao.exercicios[i];
+  const tempo = ehTempo(p.reps);
+  const completo = e.series.length >= e.numSeries;
+  const faltam = seriesFaltando(sessao);
+  const feitos = sessao.exercicios.filter((x) => x.series.length >= x.numSeries).length;
+
+  const topo = `
+    <div class="foco-topo">
+      <button class="foco-sair" data-acao="foco-sair" aria-label="Sair do modo foco">${icones.fechar}<span>Sair</span></button>
+      <span class="foco-progresso">${feitos}/${total} exercícios</span>
+    </div>`;
+
+  if (faltam === 0) {
+    return `
+      <div class="foco foco-fim">
+        ${topo}
+        <div class="foco-meio">
+          <span class="foco-medalha">${icones.check}</span>
+          <h1 class="foco-nome">Treino completo!</h1>
+          <p class="foco-info">Todas as séries feitas. Bora fechar?</p>
+        </div>
+        <div class="foco-baixo">
+          <button class="botao botao-serie" data-acao="concluir-treino">Concluir treino</button>
+        </div>
+      </div>`;
+  }
+
+  const meio = completo
+    ? `<p class="foco-serie completo">Exercício completo!</p>`
+    : `<p class="foco-serie">Série <strong>${e.series.length + 1}</strong> de ${e.numSeries}</p>`;
+
+  return `
+    <div class="foco">
+      ${topo}
+      <div class="foco-meio">
+        <p class="rotulo">Exercício ${i + 1} de ${total}</p>
+        <h1 class="foco-nome">${p.nome}</h1>
+        <p class="foco-info">${p.equipamento} · ${e.numSeries}x${p.reps} · descanso ${p.descanso} s</p>
+        ${meio}
+        ${htmlHistorico(dados, p)}
+        ${htmlSeriesFeitas(e, tempo)}
+      </div>
+      <div class="foco-baixo">
+        ${completo ? `<button class="botao botao-serie" data-acao="foco-proximo">Próximo exercício</button>` : htmlEditor(p, e, i)}
+        <div class="foco-navegar">
+          <button class="botao botao-sec" data-acao="foco-anterior" aria-label="Exercício anterior">${icones.anterior}Anterior</button>
+          <button class="botao botao-sec" data-acao="foco-proximo" aria-label="Próximo exercício">Próximo${icones.proximo}</button>
+        </div>
+        ${e.series.length ? `<button class="botao-link" data-acao="desfazer-serie" data-i="${i}">Desfazer última série</button>` : ""}
+      </div>
+    </div>`;
+}
+
 export function htmlTreino() {
   const dados = ler();
-  return dados.sessaoAtiva ? htmlAtivo(dados, dados.sessaoAtiva) : htmlEscolha(dados);
+  const sessao = dados.sessaoAtiva;
+  if (!sessao) return htmlEscolha(dados);
+  return sessao.foco ? htmlFoco(dados, sessao) : htmlAtivo(dados, sessao);
 }
 
 /* ============================================================
@@ -389,6 +464,19 @@ export function acaoTreino(acao, botao) {
     case "abrir":
       sessao.atual = i;
       break;
+    case "foco-entrar":
+      sessao.foco = true;
+      window.scrollTo(0, 0);
+      break;
+    case "foco-sair":
+      sessao.foco = false;
+      break;
+    case "foco-anterior":
+    case "foco-proximo": {
+      const n = sessao.exercicios.length;
+      sessao.atual = (sessao.atual + (acao === "foco-proximo" ? 1 : n - 1)) % n;
+      break;
+    }
     case "carga-menos":
       e.rascunho.carga = Math.max(0, (numeroOuNada(e.rascunho.carga) ?? 0) - 1) || "";
       break;

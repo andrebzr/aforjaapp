@@ -39,6 +39,8 @@ function mostrarAba(trocou = true) {
   const tela = telas[nome];
 
   conteudo.innerHTML = `<div class="${trocou ? "tela" : ""}">${tela.html()}</div>`;
+  // Modo foco: esconde a barra inferior e ocupa a tela toda.
+  document.body.classList.toggle("modo-foco", !!conteudo.querySelector(".foco"));
   document.title = nome === "hoje" ? "Forja" : `${tela.titulo} · Forja`;
   if (trocou) window.scrollTo(0, 0);
 
