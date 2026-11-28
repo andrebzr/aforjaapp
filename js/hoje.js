@@ -150,7 +150,7 @@ function cartaoTreino(dados, agora) {
   if (info.tipo === "musculacao") texto = textoMusculacao(info.treino);
   else if (info.tipo === "corrida") texto = textoCorrida(dados, agora);
   else if (info.tipo === "opcional") texto = "Se o corpo pedir: 20–30 min de corrida leve ou caminhada. Se não, descanse.";
-  else texto = "Dia de recuperar. Uma rotina curta de alongamento e panturrilha já conta.";
+  else texto = "Dia de recuperar. A rotina guiada de alongamento e panturrilha leva menos de 10 minutos.";
 
   const selos = [];
   if (sessao.feito) selos.push(`<span class="selo selo-ok">${icones.check}Feito</span>`);
@@ -171,9 +171,15 @@ function cartaoTreino(dados, agora) {
         <a class="botao" href="${destino}">${rotulo}</a>
         <button class="botao botao-sec" data-acao="marcar-feito">Já fiz</button>
       </div>`;
+  } else if (info.tipo === "descanso") {
+    const rotulo = dados.alongamentoAtivo ? "Continuar" : "Começar alongamento";
+    acoes = `
+      <div class="acoes">
+        <a class="botao" href="#alongar">${rotulo}</a>
+        <button class="botao botao-sec" data-acao="marcar-feito">Já alonguei</button>
+      </div>`;
   } else {
-    const rotulo = info.tipo === "descanso" ? "Alonguei hoje" : "Fiz o opcional";
-    acoes = `<div class="acoes"><button class="botao botao-sec" data-acao="marcar-feito">${rotulo}</button></div>`;
+    acoes = `<div class="acoes"><button class="botao botao-sec" data-acao="marcar-feito">Fiz o opcional</button></div>`;
   }
 
   return `

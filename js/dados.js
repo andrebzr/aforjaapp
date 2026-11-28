@@ -46,6 +46,8 @@ function dadosNovos() {
     sessaoAtiva: null, // treino em andamento (para continuar se o app fechar)
     corridas: [],      // corridas concluídas: { data, etapa, duracao, distancia, ..., panturrilha }
     corridaAtiva: null, // corrida em andamento
+    alongamentos: [],   // dias em que fez o alongamento guiado: ["2026-11-29", …]
+    alongamentoAtivo: null,
   };
 }
 

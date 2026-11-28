@@ -441,11 +441,11 @@ export function htmlCorrida() {
   const c = dados.corridaAtiva;
   if (!c) return htmlInicio(dados);
   if (c.encerradaEm) return htmlFim(c);
-  // Desenha e já preenche os números no próximo instante.
-  setTimeout(() => {
+  // Preenche os números logo depois de a tela ser colocada na página (antes de aparecer).
+  queueMicrotask(() => {
     const atual = ler().corridaAtiva;
     if (atual && !atual.encerradaEm) atualizarTela(atual, posicao(atual, decorrido(atual)));
-  }, 0);
+  });
   return htmlAtiva(c);
 }
 

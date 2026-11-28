@@ -979,6 +979,75 @@ body.modo-foco .conteudo {
 .corrida-numeros strong { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .corrida-numeros span { color: var(--texto-2); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 
+/* ---------- Alongamento guiado ---------- */
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 4px;
+  color: var(--texto-2);
+  font-weight: 700;
+  text-decoration: none;
+}
+.progresso.roxo span { background: var(--roxo); box-shadow: 0 0 12px rgba(166, 107, 255, 0.5); transition: width 0.25s linear; }
+.medalha-roxa {
+  background: radial-gradient(circle, rgba(166, 107, 255, 0.38), rgba(166, 107, 255, 0.12));
+  border-color: rgba(166, 107, 255, 0.6);
+  color: var(--roxo);
+  box-shadow: 0 0 48px rgba(166, 107, 255, 0.45);
+}
+.alongar-meio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+.alongar-nome { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+.alongar-lado { min-height: 22px; color: var(--roxo); font-size: 17px; font-weight: 800; }
+.alongar-dica { max-width: 340px; color: var(--texto-2); font-size: 15px; line-height: 1.5; }
+.alongar-proximo { text-align: center; }
+.anel {
+  --fracao: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+  margin: 14px 0 10px;
+  border-radius: 50%;
+  background: conic-gradient(var(--roxo) calc(var(--fracao) * 360deg), rgba(255, 255, 255, 0.07) 0);
+  box-shadow: 0 0 40px rgba(166, 107, 255, 0.25);
+}
+.anel::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: var(--fundo);
+}
+.anel-tempo {
+  position: relative;
+  font-size: 56px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.anel-pausa {
+  position: absolute;
+  bottom: 44px;
+  color: var(--texto-2);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.alongar-ativo.pausado .anel { opacity: 0.6; }
+.alongar-ativo .foco-navegar .botao { min-height: 56px; }
+.alongar-ativo .foco-navegar .botao[aria-label] { flex: 0 0 64px; }
+.alongar-ativo .foco-navegar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---------- Como executar ---------- */
 .botao-dicas {
   display: inline-flex;

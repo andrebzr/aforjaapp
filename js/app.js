@@ -3,6 +3,7 @@ import { telas } from "./telas.js";
 import { criarFaiscas, menosMovimento as reduzir } from "./faiscas.js";
 import { retomarTreino } from "./treino.js";
 import { retomarCorrida } from "./corrida.js";
+import { retomarAlongamento } from "./alongamento.js";
 
 const menosMovimento = reduzir();
 
@@ -93,4 +94,5 @@ iniciarAbertura();
 mostrarAba();
 retomarTreino();
 retomarCorrida();
+retomarAlongamento();
 registrarOffline();
