@@ -4,6 +4,7 @@ import { TREINOS, SESSOES } from "./plano.js";
 import { sessaoDoDia, semanaDoPrograma } from "./hoje.js";
 import { abrirTanque, fecharTanque, prepararSom } from "./timer.js";
 import { faiscasNoBotao } from "./faiscas.js";
+import { abrirDicas, temDicas, fecharDicas } from "./execucao.js";
 
 const AQUECIMENTO_SEGUNDOS = 5 * 60;
 
@@ -12,6 +13,7 @@ const icones = {
   fogo: '<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.4-5 .3 1.6 1 2.5 2 3 0-3 .6-5.6.6-8z"/></svg>',
   foco: '<svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg>',
   fechar: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  ajuda: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>',
   anterior: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   proximo: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
 };
@@ -180,11 +182,17 @@ function cartaoExercicio(dados, sessao, i) {
           <p class="nota">${p.equipamento} · ${meta}</p>
         </div>
       </div>
+      ${botaoDicas(p, i)}
       ${htmlHistorico(dados, p)}
       ${htmlSeriesFeitas(e, tempo)}
       ${completo ? `<p class="nota nota-ok">Exercício completo!</p>` : `<p class="ex-serie">Série ${e.series.length + 1} de ${e.numSeries}</p>${htmlEditor(p, e, i)}`}
       ${e.series.length ? `<button class="botao-link" data-acao="desfazer-serie" data-i="${i}">Desfazer última série</button>` : ""}
     </section>`;
+}
+
+function botaoDicas(p, i) {
+  if (!temDicas(p.nome)) return "";
+  return `<button class="botao-dicas" data-acao="dicas" data-i="${i}">${icones.ajuda}Como executar</button>`;
 }
 
 /** Carga da última vez + sugestão de subir a carga. */
@@ -328,6 +336,7 @@ function htmlFoco(dados, sessao) {
         <p class="rotulo">Exercício ${i + 1} de ${total}</p>
         <h1 class="foco-nome">${p.nome}</h1>
         <p class="foco-info">${p.equipamento} · ${e.numSeries}x${p.reps} · descanso ${p.descanso} s</p>
+        ${botaoDicas(p, i)}
         ${meio}
         ${htmlHistorico(dados, p)}
         ${htmlSeriesFeitas(e, tempo)}
@@ -438,6 +447,7 @@ function terminarTreino(dados, guardar) {
   }
   dados.sessaoAtiva = null;
   fecharTanque("fechado");
+  fecharDicas();
   telaLigada(false);
 }
 
@@ -464,6 +474,9 @@ export function acaoTreino(acao, botao) {
     case "abrir":
       sessao.atual = i;
       break;
+    case "dicas":
+      abrirDicas(TREINOS[sessao.treino].exercicios[i].nome);
+      return;
     case "foco-entrar":
       sessao.foco = true;
       window.scrollTo(0, 0);

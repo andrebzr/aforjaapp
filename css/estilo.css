@@ -753,6 +753,83 @@ body.modo-foco .conteudo {
 }
 .foco-medalha svg { width: 44px; height: 44px; }
 
+/* ---------- Como executar ---------- */
+.botao-dicas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 214, 255, 0.35);
+  background: rgba(61, 214, 255, 0.10);
+  color: var(--azul);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.botao-dicas svg, .dicas-x svg {
+  width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.dicas { position: fixed; inset: 0; z-index: 45; }
+.dicas-fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  animation: tanque-entrar 0.2s ease-out;
+}
+.dicas-painel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: var(--largura-max);
+  max-height: 88vh;
+  max-height: 88dvh;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: rgba(20, 22, 26, 0.92);
+  animation: subir 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.dicas-painel > * + * { margin-top: 12px; }
+.dicas.saindo { opacity: 0; transition: opacity 0.2s ease; }
+@keyframes subir { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.dicas-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dicas-topo h2 { font-size: 22px; font-weight: 800; line-height: 1.2; }
+.dicas-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--vidro-borda);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--texto);
+  cursor: pointer;
+}
+.dicas-sub {
+  margin: 18px 0 0;
+  color: var(--limao);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dicas-sub.erros { color: var(--dourado); }
+.dicas-lista { margin: 8px 0 0; padding-left: 22px; }
+.dicas-lista li { padding: 4px 0; font-size: 15px; line-height: 1.45; }
+.dicas-lista li::marker { color: var(--limao); font-weight: 800; }
+.dicas-lista.erros li::marker { color: var(--dourado); }
+.dicas-painel .nota { color: var(--texto-2); }
+.dicas-painel .botao { width: 100%; }
+
 /* Faíscas soltas (saindo de um botão) */
 .faiscas-soltas { position: fixed; z-index: 60; pointer-events: none; }
 
