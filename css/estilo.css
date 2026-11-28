@@ -151,13 +151,8 @@ h1, h2, h3, p { margin: 0; }
   gap: 14px;
   margin-top: 24px;
 }
-.grade-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
 .cartao { padding: 18px; }
+.cartao > * + * { margin-top: 12px; }
 .cartao-topo {
   display: flex;
   flex-wrap: wrap;
@@ -194,6 +189,155 @@ h1, h2, h3, p { margin: 0; }
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
+
+.selo svg { width: 13px; height: 13px; margin: -2px 4px 0 0; vertical-align: middle;
+  fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.selo-ok {
+  color: var(--limao);
+  border-color: rgba(198, 255, 61, 0.4);
+  background: rgba(198, 255, 61, 0.10);
+}
+.selo-aviso {
+  color: var(--dourado);
+  border-color: rgba(255, 201, 61, 0.4);
+  background: rgba(255, 201, 61, 0.08);
+}
+
+.cartao-titulos { min-width: 0; flex: 1; }
+.rotulo {
+  color: var(--texto-2);
+  font-size: 12px !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cartao .cartao-titulos h2 { font-size: 19px; font-weight: 800; line-height: 1.2; }
+.h2-detalhe { color: var(--texto-2); font-weight: 600; }
+
+.valor {
+  margin-left: auto;
+  font-size: 13px !important;
+}
+.valor strong { color: var(--texto); font-size: 16px; font-weight: 800; }
+
+.nota { font-size: 13px !important; }
+.nota strong { color: var(--texto); }
+.nota-ok { color: var(--limao) !important; font-weight: 700; }
+.nota-aviso { color: var(--dourado) !important; font-weight: 700; }
+
+/* ---------- Botões ---------- */
+.acoes {
+  display: flex;
+  gap: 10px;
+}
+.botao {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--limao);
+  color: #0A0B0D;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(198, 255, 61, 0.22);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.botao:active { transform: scale(0.96); filter: brightness(0.92); }
+.botao-sec {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--texto);
+  border: 1px solid var(--vidro-borda);
+  box-shadow: none;
+}
+.botao-agua {
+  background: rgba(61, 214, 255, 0.12);
+  color: var(--azul);
+  border: 1px solid rgba(61, 214, 255, 0.3);
+  box-shadow: none;
+  font-size: 17px;
+}
+.botao-redondo {
+  flex: none;
+  width: 56px;
+  padding: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+.botao-link {
+  display: block;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.botao:focus-visible, .botao-link:focus-visible {
+  outline: 2px solid var(--limao);
+  outline-offset: 2px;
+}
+
+/* Seletor de horas (sono) */
+.seletor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.seletor-valor {
+  flex: 1;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Barra de progresso ---------- */
+.progresso {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.progresso span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--limao);
+  box-shadow: 0 0 12px rgba(198, 255, 61, 0.5);
+  transition: width 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.progresso.azul span    { background: var(--azul);    box-shadow: 0 0 12px rgba(61, 214, 255, 0.5); }
+.progresso.dourado span { background: var(--dourado); box-shadow: 0 0 12px rgba(255, 201, 61, 0.45); }
+
+/* Desafios */
+.desafio {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.desafio > * + * { margin-top: 8px; }
+.desafio p { color: var(--texto) !important; font-weight: 600; }
+.desafio-topo { display: flex; justify-content: space-between; align-items: center; }
+.desafio-rotulo {
+  color: var(--dourado);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.desafio-conta { color: var(--texto-2); font-size: 13px; font-weight: 700; }
+.desafio-conta.completo { color: var(--limao); }
 
 .cartao-destaque {
   border-color: rgba(198, 255, 61, 0.28);

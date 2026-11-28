@@ -49,13 +49,14 @@ function abaAtual() {
   return telas[nome] ? nome : "hoje";
 }
 
-function mostrarAba() {
+/** Desenha a aba atual. `trocou` = veio de outra aba (anima e volta ao topo). */
+function mostrarAba(trocou = true) {
   const nome = abaAtual();
   const tela = telas[nome];
 
-  conteudo.innerHTML = `<div class="tela">${tela.html()}</div>`;
+  conteudo.innerHTML = `<div class="${trocou ? "tela" : ""}">${tela.html()}</div>`;
   document.title = nome === "hoje" ? "Forja" : `${tela.titulo} · Forja`;
-  window.scrollTo(0, 0);
+  if (trocou) window.scrollTo(0, 0);
 
   botoes.forEach((botao) => {
     if (botao.dataset.aba === nome) botao.setAttribute("aria-current", "page");
@@ -63,7 +64,22 @@ function mostrarAba() {
   });
 }
 
-window.addEventListener("hashchange", mostrarAba);
+window.addEventListener("hashchange", () => mostrarAba());
+
+// Botões dentro das telas: <button data-acao="...">
+conteudo.addEventListener("click", (evento) => {
+  const botao = evento.target.closest("[data-acao]");
+  if (!botao) return;
+  const tela = telas[abaAtual()];
+  if (!tela.acao) return;
+  tela.acao(botao.dataset.acao, botao);
+  mostrarAba(false);
+});
+
+// Ao voltar para o app (ex.: abriu no dia seguinte), atualiza a tela.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") mostrarAba(false);
+});
 
 /* ---------- Modo offline (service worker) ---------- */
 function registrarOffline() {
