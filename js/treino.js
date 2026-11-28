@@ -3,7 +3,7 @@
 import { ler, salvar, isoData, deIso } from "./dados.js";
 import { TREINOS, SESSOES, EQUIPAMENTO_SUBSTITUTO, APARELHOS } from "./plano.js";
 import { sessaoDoDia, semanaDoPrograma } from "./hoje.js";
-import { abrirTanque, fecharTanque, prepararSom } from "./timer.js";
+import { abrirTanque, fecharTanque, prepararSom, vibrar } from "./timer.js";
 import { faiscasNoBotao } from "./faiscas.js";
 import { abrirDicas, temDicas, fecharDicas } from "./execucao.js";
 import { manterTelaLigada } from "./tela.js";
@@ -665,7 +665,7 @@ function abrirDescanso(sessao) {
 function concluirSerie(sessao, i, botao) {
   prepararSom();
   faiscasNoBotao(botao);
-  if (navigator.vibrate) navigator.vibrate(30);
+  vibrar(30);
 
   const p = exercicio(sessao, i);
   const e = sessao.exercicios[i];
@@ -826,7 +826,7 @@ export function acaoTreino(acao, botao) {
       setTimeout(() => {
         const medalha = document.querySelector(".resumo-medalha");
         if (medalha) faiscasNoBotao(medalha, 40);
-        if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+        vibrar([60, 40, 120]);
       }, 80);
       return;
     }

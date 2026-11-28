@@ -2,8 +2,16 @@
 // No fim: 3 bipes + vibração. O tempo é calculado pelo relógio (não se perde
 // se o celular travar um pouco ou o app for para segundo plano).
 
+import { ler } from "./dados.js";
+
 let audio = null;
 let atual = null; // { el, fim, total, quadro, alarme, opcoes }
+
+/** Vibra o celular (se a vibração estiver ligada nas configurações). */
+export function vibrar(padrao) {
+  if (ler().config?.vibrar === false) return;
+  if (navigator.vibrate) navigator.vibrate(padrao);
+}
 
 /** Precisa ser chamado num toque do usuário para o navegador liberar o som. */
 export function prepararSom() {
@@ -20,7 +28,7 @@ export function prepararSom() {
  * Cada bipe: { freq (Hz), dur (s), pausa (s depois dele) }.
  */
 export function bipes(lista) {
-  if (!audio) return;
+  if (!audio || ler().config?.som === false) return;
   let t = audio.currentTime + 0.02;
   for (const { freq, dur, pausa = 0.08 } of lista) {
     const osc = audio.createOscillator();
@@ -124,7 +132,7 @@ function desenhar() {
 function terminar() {
   if (!atual) return;
   bipar();
-  if (navigator.vibrate) navigator.vibrate([300, 120, 300]);
+  vibrar([300, 120, 300]);
   fecharTanque("fim");
 }
 

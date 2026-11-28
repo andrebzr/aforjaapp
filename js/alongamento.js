@@ -1,7 +1,7 @@
 // Alongamento guiado do dia de descanso: rotina curta de mobilidade e panturrilha.
 import { ler, salvar, isoData } from "./dados.js";
 import { sessaoDoDia } from "./hoje.js";
-import { prepararSom, bipes } from "./timer.js";
+import { prepararSom, bipes, vibrar } from "./timer.js";
 import { manterTelaLigada } from "./tela.js";
 import { faiscasNoBotao } from "./faiscas.js";
 
@@ -78,7 +78,7 @@ function tique() {
       pararMotor();
       manterTelaLigada("alongamento", false);
       bipes([{ freq: 660, dur: 0.25 }, { freq: 880, dur: 0.25 }, { freq: 1100, dur: 0.5 }]);
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      vibrar([200, 100, 200]);
       salvar();
       window.dispatchEvent(new Event("forja:redesenhar"));
       return;
@@ -86,7 +86,7 @@ function tique() {
     const mesmoExercicio = PASSOS[a.indice + 1].nome === PASSOS[a.indice].nome;
     irPara(a, a.indice + 1);
     bipes(mesmoExercicio ? [{ freq: 880, dur: 0.15 }, { freq: 880, dur: 0.15 }] : [{ freq: 740, dur: 0.4 }]);
-    if (navigator.vibrate) navigator.vibrate(mesmoExercicio ? [120, 80, 120] : [300]);
+    vibrar(mesmoExercicio ? [120, 80, 120] : [300]);
     salvar();
   }
   atualizarTela(a);

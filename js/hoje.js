@@ -5,6 +5,7 @@ import {
   AGUA_META_ML, SONO_META, DESAFIO_CORRIDA, DESAFIOS_SURPRESA,
 } from "./plano.js";
 import { estadoCorrida, htmlCheckPanturrilha, acaoPanturrilha } from "./panturrilha.js";
+import { vibrar } from "./timer.js";
 
 /* ============================================================
    Regras (sem HTML) — fáceis de testar
@@ -60,6 +61,15 @@ export function semanaDoPrograma(dados, data) {
   return Math.max(1, Math.floor(dias / 7) + 1);
 }
 
+/** Meta de água do dia em ml (ajustável no Perfil). */
+export function metaAgua(dados) {
+  return dados.config?.aguaMetaMl ?? AGUA_META_ML;
+}
+
+export function totalAguaDoDia(dados, iso) {
+  return totalAgua(dados, iso);
+}
+
 /** Números da semana usados nos desafios. */
 function resumoDaSemana(dados, data) {
   const segunda = segundaDaSemana(data);
@@ -67,7 +77,7 @@ function resumoDaSemana(dados, data) {
   for (let i = 0; i < 7; i++) {
     const iso = isoData(somarDias(segunda, i));
     if (dados.feitos[iso]) resumo.sessoes.push(dados.feitos[iso]);
-    if (totalAgua(dados, iso) >= AGUA_META_ML) resumo.diasAgua++;
+    if (totalAgua(dados, iso) >= metaAgua(dados)) resumo.diasAgua++;
     if ((dados.sono[iso] ?? 0) >= SONO_META.min) resumo.noitesSono++;
   }
   return resumo;
@@ -201,16 +211,17 @@ function cartaoAgua(dados, iso) {
   const lista = dados.agua[iso] || [];
   const total = totalAgua(dados, iso);
   const ultima = lista[lista.length - 1];
-  const bateu = total >= AGUA_META_ML;
+  const meta = metaAgua(dados);
+  const bateu = total >= meta;
 
   return `
     <section class="vidro cartao">
       <div class="cartao-topo">
         <span class="cartao-icone azul">${icones.gota}</span>
         <h2>Água</h2>
-        <p class="valor"><strong>${numero(total / 1000)} L</strong> de ${numero(AGUA_META_ML / 1000)} L</p>
+        <p class="valor"><strong>${numero(total / 1000)} L</strong> de ${numero(meta / 1000)} L</p>
       </div>
-      ${barraProgresso(total / AGUA_META_ML, "azul")}
+      ${barraProgresso(total / meta, "azul")}
       ${bateu ? `<p class="nota nota-ok">Meta do dia batida!</p>` : ""}
       <div class="acoes">
         <button class="botao botao-agua" data-acao="agua" data-ml="250">+250 ml</button>
@@ -332,7 +343,7 @@ export function acaoHoje(acao, botao) {
       break;
     case "agua":
       (dados.agua[iso] ||= []).push(Number(botao.dataset.ml));
-      if (navigator.vibrate) navigator.vibrate(15);
+      vibrar(15);
       break;
     case "agua-desfazer":
       dados.agua[iso]?.pop();

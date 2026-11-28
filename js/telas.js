@@ -3,6 +3,7 @@ import { htmlHoje, acaoHoje } from "./hoje.js";
 import { htmlTreino, acaoTreino, entradaTreino } from "./treino.js";
 import { htmlCorrida, acaoCorrida } from "./corrida.js";
 import { htmlAlongar, acaoAlongar } from "./alongamento.js";
+import { htmlPerfil, acaoPerfil, entradaPerfil } from "./perfil.js";
 
 const iconeFerramenta =
   '<svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5zM4 20l3-3"/></svg>';
@@ -35,8 +36,5 @@ export const telas = {
     titulo: "Progresso",
     html: () => emConstrucao("Progresso", "Sua evolução", "Histórico, recordes e conquistas."),
   },
-  perfil: {
-    titulo: "Perfil",
-    html: () => emConstrucao("Perfil", "Você e suas configurações", "Seus dados, configurações e exportar/importar."),
-  },
+  perfil: { titulo: "Perfil", html: htmlPerfil, acao: acaoPerfil, entrada: entradaPerfil },
 };

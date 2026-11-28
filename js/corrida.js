@@ -3,7 +3,7 @@
 import { ler, salvar, isoData, deIso } from "./dados.js";
 import { CORRIDA_ETAPAS, CORRIDA_AQUECIMENTO_MIN } from "./plano.js";
 import { sessaoDoDia } from "./hoje.js";
-import { prepararSom, bipes } from "./timer.js";
+import { prepararSom, bipes, vibrar } from "./timer.js";
 import { manterTelaLigada } from "./tela.js";
 import { faiscasNoBotao } from "./faiscas.js";
 import { estadoCorrida, htmlCheckPanturrilha, htmlSinaisAlerta, acaoPanturrilha } from "./panturrilha.js";
@@ -206,10 +206,10 @@ let ultimoSegundoAviso = null;
 function avisarFase(fase) {
   if (fase.tipo === "correr") {
     bipes([{ freq: 1320, dur: 0.15 }, { freq: 1320, dur: 0.15 }, { freq: 1760, dur: 0.3 }]);
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+    vibrar([200, 100, 200, 100, 200]);
   } else {
     bipes([{ freq: 660, dur: 0.6 }]);
-    if (navigator.vibrate) navigator.vibrate([600]);
+    vibrar([600]);
   }
 }
 
@@ -258,7 +258,7 @@ function terminar(dados, completa) {
   manterTelaLigada("corrida", false);
   if (completa) {
     bipes([{ freq: 880, dur: 0.2 }, { freq: 1100, dur: 0.2 }, { freq: 1320, dur: 0.45 }]);
-    if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]);
+    vibrar([300, 120, 300, 120, 300]);
   }
   salvar();
   window.dispatchEvent(new Event("forja:redesenhar"));

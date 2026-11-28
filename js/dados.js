@@ -48,7 +48,14 @@ function dadosNovos() {
     corridaAtiva: null, // corrida em andamento
     alongamentos: [],   // dias em que fez o alongamento guiado: ["2026-11-29", …]
     alongamentoAtivo: null,
+    config: { som: true, vibrar: true, aguaMetaMl: 3000 },
   };
+}
+
+/** Troca TODOS os dados pelos novos (usado ao importar um backup). */
+export function substituirDados(novos) {
+  dados = { ...dadosNovos(), ...novos };
+  salvar();
 }
 
 let dados = null;
