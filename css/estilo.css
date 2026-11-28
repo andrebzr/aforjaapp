@@ -1106,6 +1106,67 @@ body.modo-foco .conteudo {
 }
 .previa > * + * { margin-top: 8px; }
 
+/* ---------- Avatar e Progresso ---------- */
+.avatar { display: block; width: 100%; height: auto; overflow: visible; }
+.avatar .chama { opacity: var(--op); }
+.avatar.animado .chama {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: chama-subir var(--dur) ease-in var(--atraso) infinite;
+}
+@keyframes chama-subir {
+  0%   { transform: translateY(6px) scale(0.8, 0.6); opacity: 0; }
+  25%  { opacity: var(--op); }
+  100% { transform: translateY(-20px) scale(0.55, 1.35); opacity: 0; }
+}
+.avatar.animado .corpo { animation: respirar 3.2s ease-in-out infinite; transform-origin: 100px 268px; }
+@keyframes respirar {
+  0%, 100% { transform: scale(1, 1); }
+  50%      { transform: scale(1.006, 1.012); }
+}
+
+.cartao-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-color: color-mix(in srgb, var(--cor-rank) 40%, transparent);
+  background:
+    radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--cor-rank) 14%, transparent), transparent 65%),
+    var(--vidro-fundo);
+}
+.avatar-palco { width: 220px; margin: 4px auto 0; }
+.rank-nome {
+  font-size: 30px !important;
+  font-weight: 800 !important;
+  color: var(--cor-rank);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--cor-rank) 55%, transparent);
+}
+
+.ranks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rank-mini {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 10px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  text-align: center;
+}
+.rank-mini strong { color: var(--cor-rank); font-size: 13px; font-weight: 800; }
+.rank-mini small { color: var(--texto-2); font-size: 10.5px; font-weight: 600; line-height: 1.25; }
+.rank-mini.atual { border-color: color-mix(in srgb, var(--cor-rank) 50%, transparent); background: color-mix(in srgb, var(--cor-rank) 8%, transparent); }
+.rank-mini.futuro .avatar { opacity: 0.55; filter: saturate(0.7); }
+
 /* ---------- Como executar ---------- */
 .botao-dicas {
   display: inline-flex;
@@ -1273,4 +1334,6 @@ body.modo-foco .conteudo {
     transition-duration: 0.15s !important;
   }
   .faiscas { display: none; }
+  /* Aura parada, mas visível */
+  .avatar.animado .chama { animation: none !important; opacity: var(--op); }
 }
