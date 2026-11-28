@@ -4,6 +4,7 @@ import { sessaoDoDia } from "./hoje.js";
 import { prepararSom, bipes, vibrar } from "./timer.js";
 import { manterTelaLigada } from "./tela.js";
 import { faiscasNoBotao } from "./faiscas.js";
+import { XP } from "./xp.js";
 
 /** A rotina. Exercícios com "lados" são feitos primeiro na direita, depois na esquerda. */
 export const ROTINA = [
@@ -198,6 +199,7 @@ function htmlFim() {
         <span class="resumo-medalha medalha-roxa">${icones.folha}</span>
         <h1 class="titulo-tela">Alongamento feito!</h1>
         <p class="subtitulo">${PASSOS.length} posições · ~${Math.round(TOTAL_SEG / 60)} min de mobilidade</p>
+        <p class="xp-ganho">+${XP.descanso} XP</p>
       </header>
       <div class="lista-cartoes">
         <section class="vidro cartao">

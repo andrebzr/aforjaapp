@@ -6,6 +6,7 @@ import { sessaoDoDia } from "./hoje.js";
 import { prepararSom, bipes, vibrar } from "./timer.js";
 import { manterTelaLigada } from "./tela.js";
 import { faiscasNoBotao } from "./faiscas.js";
+import { xpDaCorrida } from "./xp.js";
 import { estadoCorrida, htmlCheckPanturrilha, htmlSinaisAlerta, acaoPanturrilha } from "./panturrilha.js";
 
 const icones = {
@@ -412,6 +413,7 @@ function htmlFim(c) {
         <span class="resumo-medalha">${icones.corrida}</span>
         <h1 class="titulo-tela">${c.completa ? "Corrida completa!" : "Corrida encerrada"}</h1>
         <p class="subtitulo">Etapa ${c.etapa} · ${blocosCompletos(c)} de ${etapa.repeticoes} blocos de corrida</p>
+        <p class="xp-ganho">+${xpDaCorrida({ completa: c.completa, blocos: blocosCompletos(c) })} XP</p>
       </header>
       <div class="resumo-numeros">
         <div class="vidro"><strong>${relogio(ms)}</strong><span>tempo</span></div>

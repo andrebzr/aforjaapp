@@ -9,8 +9,10 @@ let atual = null; // { el, fim, total, quadro, alarme, opcoes }
 
 /** Vibra o celular (se a vibração estiver ligada nas configurações). */
 export function vibrar(padrao) {
-  if (ler().config?.vibrar === false) return;
-  if (navigator.vibrate) navigator.vibrate(padrao);
+  if (ler().config?.vibrar === false || !navigator.vibrate) return;
+  // O navegador só deixa vibrar depois que a pessoa tocou na tela pelo menos uma vez.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  navigator.vibrate(padrao);
 }
 
 /** Precisa ser chamado num toque do usuário para o navegador liberar o som. */

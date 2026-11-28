@@ -106,6 +106,7 @@ export function limparImportado(bruto) {
       aguaMetaMl: num(config.aguaMetaMl, 1000, 6000) ?? 3000,
     },
     corridaGPS: bruto.corridaGPS !== false,
+    rankVisto: num(bruto.rankVisto, 0, 3) ?? 0,
     // Nada "em andamento" vem de um backup.
     sessaoAtiva: null,
     corridaAtiva: null,

@@ -49,6 +49,7 @@ function dadosNovos() {
     alongamentos: [],   // dias em que fez o alongamento guiado: ["2026-11-29", …]
     alongamentoAtivo: null,
     config: { som: true, vibrar: true, aguaMetaMl: 3000 },
+    rankVisto: 0, // último rank comemorado
   };
 }
 

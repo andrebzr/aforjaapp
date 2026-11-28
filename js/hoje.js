@@ -6,6 +6,20 @@ import {
 } from "./plano.js";
 import { estadoCorrida, htmlCheckPanturrilha, acaoPanturrilha } from "./panturrilha.js";
 import { vibrar } from "./timer.js";
+import { progressoXP } from "./xp.js";
+import { htmlBarraXP } from "./progresso.js";
+import { RANKS } from "./avatar.js";
+
+/** Rank + barra de XP pequena no topo (toque leva para a aba Progresso). */
+function htmlRankHoje(dados) {
+  const p = progressoXP(dados);
+  const rank = RANKS[p.nivel];
+  return `
+    <a class="rank-hoje vidro" href="#progresso" style="--cor-rank:${rank.cor}">
+      <span class="rank-hoje-nome">${rank.nome}</span>
+      ${htmlBarraXP(p, { compacta: true })}
+    </a>`;
+}
 
 /* ============================================================
    Regras (sem HTML) — fáceis de testar
@@ -313,6 +327,7 @@ export function htmlHoje() {
       <div class="marca"><img src="icones/logo.svg" alt="">FORJA</div>
       <h1 class="saudacao">${saudacaoHTML(agora.getHours())}</h1>
       <p class="data">${dataPorExtenso(agora)}</p>
+      ${htmlRankHoje(dados)}
     </header>
     <div class="lista-cartoes">
       ${htmlCheckPanturrilha(dados, agora)}

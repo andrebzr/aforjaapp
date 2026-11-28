@@ -4,6 +4,7 @@ import { criarFaiscas, menosMovimento as reduzir } from "./faiscas.js";
 import { retomarTreino } from "./treino.js";
 import { retomarCorrida } from "./corrida.js";
 import { retomarAlongamento } from "./alongamento.js";
+import { verificarSubidaDeRank } from "./subida.js";
 
 const menosMovimento = reduzir();
 
@@ -50,6 +51,9 @@ function mostrarAba(trocou = true) {
     if (botao.dataset.aba === nome) botao.setAttribute("aria-current", "page");
     else botao.removeAttribute("aria-current");
   });
+
+  // Subiu de rank? Comemora (depois da tela de abertura, se ela ainda estiver aparecendo).
+  setTimeout(verificarSubidaDeRank, document.getElementById("abertura") ? 1900 : 0);
 }
 
 window.addEventListener("hashchange", () => mostrarAba());

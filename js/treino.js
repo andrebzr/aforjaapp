@@ -5,6 +5,7 @@ import { TREINOS, SESSOES, EQUIPAMENTO_SUBSTITUTO, APARELHOS } from "./plano.js"
 import { sessaoDoDia, semanaDoPrograma } from "./hoje.js";
 import { abrirTanque, fecharTanque, prepararSom, vibrar } from "./timer.js";
 import { faiscasNoBotao } from "./faiscas.js";
+import { xpDoTreino } from "./xp.js";
 import { abrirDicas, temDicas, fecharDicas } from "./execucao.js";
 import { manterTelaLigada } from "./tela.js";
 
@@ -582,6 +583,7 @@ function htmlResumo(dados, indice) {
         <span class="resumo-medalha">${icones.fogo}</span>
         <h1 class="titulo-tela">Treino concluído!</h1>
         <p class="subtitulo">${info.titulo} · ${info.detalhe}</p>
+        <p class="xp-ganho">+${xpDoTreino(treino)} XP</p>
       </header>
       <div class="resumo-numeros">
         <div class="vidro"><strong>${tempoTexto}</strong><span>tempo</span></div>
