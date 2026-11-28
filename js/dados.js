@@ -42,6 +42,8 @@ function dadosNovos() {
     feitos: {},        // "2026-11-30": "A"  (sessão concluída no dia)
     agua: {},          // "2026-11-30": [250, 500]  (cada toque)
     sono: {},          // "2026-11-30": 7.5  (horas dormidas na noite anterior)
+    historico: [],     // treinos de musculação concluídos: { data, treino, inicio, fim, exercicios }
+    sessaoAtiva: null, // treino em andamento (para continuar se o app fechar)
   };
 }
 

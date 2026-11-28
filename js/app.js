@@ -1,7 +1,9 @@
 // Ponto de partida do app: abertura, troca de abas e modo offline.
 import { telas } from "./telas.js";
+import { criarFaiscas, menosMovimento as reduzir } from "./faiscas.js";
+import { retomarTreino } from "./treino.js";
 
-const menosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const menosMovimento = reduzir();
 
 /* ---------- Tela de abertura ---------- */
 function iniciarAbertura() {
@@ -20,24 +22,6 @@ function iniciarAbertura() {
 
   abertura.addEventListener("click", fechar);
   setTimeout(fechar, menosMovimento ? 600 : 1700);
-}
-
-/** Cria pontinhos de faísca com direção, tamanho e cor aleatórios. */
-function criarFaiscas(caixa, quantidade) {
-  const cores = ["#C6FF3D", "#C6FF3D", "#E9FFB0", "#FFC93D"];
-  for (let i = 0; i < quantidade; i++) {
-    const faisca = document.createElement("span");
-    faisca.className = "faisca";
-    const angulo = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1; // para cima, em leque
-    const distancia = 50 + Math.random() * 70;
-    faisca.style.setProperty("--dx", `${Math.cos(angulo) * distancia}px`);
-    faisca.style.setProperty("--dy", `${Math.sin(angulo) * distancia}px`);
-    faisca.style.setProperty("--t", `${2 + Math.random() * 3}px`);
-    faisca.style.setProperty("--dur", `${0.6 + Math.random() * 0.5}s`);
-    faisca.style.setProperty("--atraso", `${0.4 + Math.random() * 0.35}s`);
-    faisca.style.setProperty("--cor", cores[i % cores.length]);
-    caixa.appendChild(faisca);
-  }
 }
 
 /* ---------- Troca de abas ---------- */
@@ -76,9 +60,17 @@ conteudo.addEventListener("click", (evento) => {
   mostrarAba(false);
 });
 
-// Ao voltar para o app (ex.: abriu no dia seguinte), atualiza a tela.
+// Campos de texto dentro das telas: <input data-campo="...">
+conteudo.addEventListener("input", (evento) => {
+  const campo = evento.target.closest("[data-campo]");
+  if (campo) telas[abaAtual()].entrada?.(campo);
+});
+
+// Ao voltar para o app (ex.: abriu no dia seguinte), atualiza a tela —
+// menos se a pessoa estiver digitando num campo.
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") mostrarAba(false);
+  const digitando = document.activeElement?.matches?.("input");
+  if (document.visibilityState === "visible" && !digitando) mostrarAba(false);
 });
 
 /* ---------- Modo offline (service worker) ---------- */
@@ -93,4 +85,5 @@ function registrarOffline() {
 
 iniciarAbertura();
 mostrarAba();
+retomarTreino();
 registrarOffline();

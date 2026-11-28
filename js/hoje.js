@@ -162,9 +162,10 @@ function cartaoTreino(dados, agora) {
       <button class="botao-link" data-acao="desfazer-feito">Desfazer</button>`;
   } else if (info.tipo === "musculacao" || info.tipo === "corrida") {
     const destino = info.tipo === "musculacao" ? "#treino" : "#corrida";
+    const rotulo = info.tipo === "musculacao" && dados.sessaoAtiva ? "Continuar" : "Começar";
     acoes = `
       <div class="acoes">
-        <a class="botao" href="${destino}">Começar</a>
+        <a class="botao" href="${destino}">${rotulo}</a>
         <button class="botao botao-sec" data-acao="marcar-feito">Já fiz</button>
       </div>`;
   } else {
