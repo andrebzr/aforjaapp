@@ -1,6 +1,7 @@
-// Aba "Treino": escolher o treino, aquecimento, registrar séries e descanso automático.
+// Aba "Treino": escolher o treino, aquecimento, registrar séries, descanso automático,
+// trocar exercício pelo substituto e Modo academia cheia.
 import { ler, salvar, isoData, deIso } from "./dados.js";
-import { TREINOS, SESSOES } from "./plano.js";
+import { TREINOS, SESSOES, EQUIPAMENTO_SUBSTITUTO, APARELHOS } from "./plano.js";
 import { sessaoDoDia, semanaDoPrograma } from "./hoje.js";
 import { abrirTanque, fecharTanque, prepararSom } from "./timer.js";
 import { faiscasNoBotao } from "./faiscas.js";
@@ -14,6 +15,8 @@ const icones = {
   foco: '<svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg>',
   fechar: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   ajuda: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>',
+  trocar: '<svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
+  pessoas: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15 14.6c2.3-.2 4.4 1 5 4.4"/></svg>',
   anterior: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   proximo: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
 };
@@ -33,8 +36,9 @@ function ehTempo(textoReps) {
 function complemento(textoReps) {
   return textoReps.match(/cada (perna|lado)/)?.[0] ?? "";
 }
-function usaHalter(equipamento) {
-  return /halter/i.test(equipamento) && !/barra/i.test(equipamento);
+/** Dois halteres (um em cada mão)? Aí a carga é "cada halter". */
+function usaDoisHalteres(equipamento) {
+  return /halteres/i.test(equipamento);
 }
 function numeroOuNada(valor) {
   const n = parseFloat(String(valor ?? "").replace(",", "."));
@@ -56,19 +60,83 @@ function ultimaVez(dados, nome) {
   return null;
 }
 
-/** Próximo exercício que ainda tem série faltando (depois de `de`, dando a volta). */
-function proximoIncompleto(sessao, de) {
-  const n = sessao.exercicios.length;
-  for (let k = 1; k <= n; k++) {
-    const j = (de + k) % n;
-    const e = sessao.exercicios[j];
-    if (e.series.length < e.numSeries) return j;
+function rascunhoInicial(dados, nome, reps) {
+  return { carga: ultimaVez(dados, nome)?.series[0]?.carga ?? "", reps: alvo(reps) };
+}
+
+/**
+ * O exercício como está sendo feito agora: o original ou, se foi trocado, o substituto.
+ * `alternativa` é o outro (para o botão de trocar).
+ */
+function exercicio(sessao, i) {
+  const p = TREINOS[sessao.treino].exercicios[i];
+  if (!sessao.exercicios[i].trocado) {
+    return { ...p, alternativa: p.substituto, equipAlternativa: EQUIPAMENTO_SUBSTITUTO[p.substituto] ?? "" };
   }
-  return -1;
+  return {
+    ...p,
+    nome: p.substituto,
+    equipamento: EQUIPAMENTO_SUBSTITUTO[p.substituto] ?? p.equipamento,
+    alternativa: p.nome,
+    equipAlternativa: p.equipamento,
+    trocadoDe: p.nome,
+  };
+}
+
+function completo(sessao, i) {
+  const e = sessao.exercicios[i];
+  return e.series.length >= e.numSeries;
 }
 
 function seriesFaltando(sessao) {
   return sessao.exercicios.reduce((total, e) => total + Math.max(0, e.numSeries - e.series.length), 0);
+}
+
+/* ---------- Modo academia cheia ---------- */
+
+/** Opções de equipamento ("Polia ou halter" → [["Polia"], ["Halteres"]]). */
+function aparelhosNecessarios(equipamento) {
+  return equipamento
+    .split(/\s+ou\s+/i)
+    .map((opcao) => APARELHOS.filter(([, re]) => re.test(opcao)).map(([nome]) => nome));
+}
+
+/** Ocupado = todas as opções de equipamento precisam de algum aparelho ocupado. */
+function equipamentoOcupado(equipamento, ocupados) {
+  if (!ocupados?.length) return false;
+  return aparelhosNecessarios(equipamento).every((opcao) => opcao.some((a) => ocupados.includes(a)));
+}
+
+function estaBloqueado(sessao, i) {
+  return Boolean(sessao.cheia) && equipamentoOcupado(exercicio(sessao, i).equipamento, sessao.ocupados);
+}
+
+/** Ordem de exibição. Na academia cheia: livres primeiro, depois ocupados, por fim os completos. */
+function ordem(sessao) {
+  const indices = sessao.exercicios.map((_, i) => i);
+  if (!sessao.cheia) return indices;
+  const grupo = (i) => (completo(sessao, i) ? 2 : estaBloqueado(sessao, i) ? 1 : 0);
+  return indices.sort((a, b) => grupo(a) - grupo(b) || a - b);
+}
+
+/** Próximo exercício com série faltando (prefere os que estão com aparelho livre). */
+function proximoIncompleto(sessao, de) {
+  const n = sessao.exercicios.length;
+  const candidatos = [];
+  for (let k = 1; k <= n; k++) {
+    const j = (de + k) % n;
+    if (!completo(sessao, j)) candidatos.push(j);
+  }
+  if (!candidatos.length) return -1;
+  return candidatos.find((j) => !estaBloqueado(sessao, j)) ?? candidatos[0];
+}
+
+/** Aparelhos usados neste treino (originais e substitutos). */
+function aparelhosDoTreino(letra) {
+  const textos = TREINOS[letra].exercicios.flatMap((p) => [p.equipamento, EQUIPAMENTO_SUBSTITUTO[p.substituto] ?? ""]);
+  return APARELHOS.map(([nome]) => nome).filter((nome) =>
+    textos.some((t) => aparelhosNecessarios(t).some((op) => op.includes(nome)))
+  );
 }
 
 /* ============================================================
@@ -132,67 +200,32 @@ function htmlEscolha(dados) {
 }
 
 /* ============================================================
-   Tela com treino em andamento
+   Pedaços reaproveitados (lista e Modo foco)
    ============================================================ */
-
-let confirmando = null; // "concluir" | "cancelar" | null
-
-function cartaoAquecimento(sessao) {
-  const primeiro = TREINOS[sessao.treino].exercicios[0].nome;
-  return `
-    <section class="vidro cartao cartao-destaque">
-      <div class="cartao-topo">
-        <span class="cartao-icone dourado">${icones.fogo}</span>
-        <div class="cartao-titulos"><p class="rotulo">Antes de começar</p><h2>Aquecimento</h2></div>
-      </div>
-      <ol class="passos">
-        <li><strong>5 min</strong> de caminhada ou step.</li>
-        <li><strong>1 série leve</strong> de ${primeiro.toLowerCase()} (mais ou menos metade da carga).</li>
-      </ol>
-      <div class="acoes">
-        <button class="botao botao-sec" data-acao="aquecer">Timer de 5 min</button>
-        <button class="botao" data-acao="aquecido">Aqueci</button>
-      </div>
-      <button class="botao-link" data-acao="aquecido">Pular aquecimento</button>
-    </section>`;
-}
-
-function cartaoExercicio(dados, sessao, i) {
-  const p = TREINOS[sessao.treino].exercicios[i];
-  const e = sessao.exercicios[i];
-  const completo = e.series.length >= e.numSeries;
-  const tempo = ehTempo(p.reps);
-  const meta = `${e.numSeries}x${p.reps} · descanso ${p.descanso} s`;
-
-  if (i !== sessao.atual) {
-    return `
-      <button class="vidro exercicio fechado${completo ? " completo" : ""}" data-acao="abrir" data-i="${i}">
-        <span class="ex-numero">${completo ? icones.check : i + 1}</span>
-        <span class="ex-info"><strong>${p.nome}</strong><small>${meta}</small></span>
-        <span class="ex-conta">${e.series.length}/${e.numSeries}</span>
-      </button>`;
-  }
-
-  return `
-    <section class="vidro cartao exercicio aberto">
-      <div class="ex-cabeca">
-        <span class="ex-numero">${i + 1}</span>
-        <div class="cartao-titulos">
-          <h2>${p.nome}</h2>
-          <p class="nota">${p.equipamento} · ${meta}</p>
-        </div>
-      </div>
-      ${botaoDicas(p, i)}
-      ${htmlHistorico(dados, p)}
-      ${htmlSeriesFeitas(e, tempo)}
-      ${completo ? `<p class="nota nota-ok">Exercício completo!</p>` : `<p class="ex-serie">Série ${e.series.length + 1} de ${e.numSeries}</p>${htmlEditor(p, e, i)}`}
-      ${e.series.length ? `<button class="botao-link" data-acao="desfazer-serie" data-i="${i}">Desfazer última série</button>` : ""}
-    </section>`;
-}
 
 function botaoDicas(p, i) {
   if (!temDicas(p.nome)) return "";
   return `<button class="botao-dicas" data-acao="dicas" data-i="${i}">${icones.ajuda}Como executar</button>`;
+}
+
+/** Aviso de aparelho ocupado + botão de trocar pelo substituto (só antes da 1ª série). */
+function htmlTroca(sessao, p, i) {
+  const e = sessao.exercicios[i];
+  const bloqueado = estaBloqueado(sessao, i);
+  const alternativaLivre = !equipamentoOcupado(p.equipAlternativa, sessao.ocupados);
+
+  let aviso = "";
+  if (bloqueado) {
+    aviso = alternativaLivre && !e.series.length
+      ? `<p class="nota nota-aviso">Aparelho ocupado. O substituto está livre:</p>`
+      : `<p class="nota nota-aviso">Aparelho ocupado. Faça outro exercício e volte depois.</p>`;
+  }
+
+  if (e.series.length) return aviso;
+  const destaque = bloqueado && alternativaLivre;
+  const rotulo = p.trocadoDe ? `Voltar para ${p.alternativa}` : `Trocar por ${p.alternativa}`;
+  return `${aviso}
+    <button class="botao-trocar${destaque ? " destaque" : ""}" data-acao="trocar" data-i="${i}">${icones.trocar}<span>${rotulo}</span></button>`;
 }
 
 /** Carga da última vez + sugestão de subir a carga. */
@@ -227,7 +260,7 @@ function htmlEditor(p, e, i) {
   return `
       <div class="editor">
         <div class="campo">
-          <label for="carga-${i}">Carga (kg)${usaHalter(p.equipamento) ? " <small>cada halter</small>" : ""}</label>
+          <label for="carga-${i}">Carga (kg)${usaDoisHalteres(p.equipamento) ? " <small>cada halter</small>" : ""}</label>
           <div class="stepper">
             <button class="passo" data-acao="carga-menos" data-i="${i}" aria-label="Menos 1 kg">−</button>
             <input id="carga-${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="–" data-campo="carga" data-i="${i}" value="${r.carga ?? ""}">
@@ -244,6 +277,87 @@ function htmlEditor(p, e, i) {
         </div>
       </div>
       <button class="botao botao-serie" data-acao="concluir-serie" data-i="${i}">${icones.check}Concluir série</button>`;
+}
+
+/* ============================================================
+   Tela com treino em andamento
+   ============================================================ */
+
+let confirmando = null; // "concluir" | "cancelar" | null
+
+function cartaoAquecimento(sessao) {
+  const primeiro = exercicio(sessao, ordem(sessao)[0]).nome;
+  return `
+    <section class="vidro cartao cartao-destaque">
+      <div class="cartao-topo">
+        <span class="cartao-icone dourado">${icones.fogo}</span>
+        <div class="cartao-titulos"><p class="rotulo">Antes de começar</p><h2>Aquecimento</h2></div>
+      </div>
+      <ol class="passos">
+        <li><strong>5 min</strong> de caminhada ou step.</li>
+        <li><strong>1 série leve</strong> de ${primeiro.toLowerCase()} (mais ou menos metade da carga).</li>
+      </ol>
+      <div class="acoes">
+        <button class="botao botao-sec" data-acao="aquecer">Timer de 5 min</button>
+        <button class="botao" data-acao="aquecido">Aqueci</button>
+      </div>
+      <button class="botao-link" data-acao="aquecido">Pular aquecimento</button>
+    </section>`;
+}
+
+function cartaoAcademiaCheia(sessao) {
+  const chips = aparelhosDoTreino(sessao.treino)
+    .map((nome) => {
+      const ocupado = sessao.ocupados?.includes(nome);
+      return `<button class="chip${ocupado ? " ocupado" : ""}" data-acao="ocupado" data-aparelho="${nome}" aria-pressed="${ocupado}">${nome}</button>`;
+    })
+    .join("");
+  return `
+    <section class="vidro cartao cartao-cheia">
+      <div class="cartao-topo">
+        <span class="cartao-icone dourado">${icones.pessoas}</span>
+        <div class="cartao-titulos"><p class="rotulo">Modo academia cheia</p><h2>O que está ocupado?</h2></div>
+      </div>
+      <p>Toque nos aparelhos ocupados. Os exercícios livres sobem na fila.</p>
+      <div class="chips">${chips}</div>
+      <button class="botao-link" data-acao="cheia">Desligar modo academia cheia</button>
+    </section>`;
+}
+
+function cartaoExercicio(dados, sessao, i, posicao) {
+  const p = exercicio(sessao, i);
+  const e = sessao.exercicios[i];
+  const feito = completo(sessao, i);
+  const tempo = ehTempo(p.reps);
+  const meta = `${e.numSeries}x${p.reps} · descanso ${p.descanso} s`;
+  const bloqueado = estaBloqueado(sessao, i);
+
+  if (i !== sessao.atual) {
+    const selo = !feito && bloqueado ? `<span class="selo selo-aviso">Ocupado</span>` : "";
+    return `
+      <button class="vidro exercicio fechado${feito ? " completo" : ""}${!feito && bloqueado ? " bloqueado" : ""}" data-acao="abrir" data-i="${i}">
+        <span class="ex-numero">${feito ? icones.check : posicao}</span>
+        <span class="ex-info"><strong>${p.nome}</strong><small>${p.trocadoDe ? `no lugar de ${p.trocadoDe} · ` : ""}${meta}</small></span>
+        ${selo || `<span class="ex-conta">${e.series.length}/${e.numSeries}</span>`}
+      </button>`;
+  }
+
+  return `
+    <section class="vidro cartao exercicio aberto">
+      <div class="ex-cabeca">
+        <span class="ex-numero">${posicao}</span>
+        <div class="cartao-titulos">
+          <h2>${p.nome}</h2>
+          <p class="nota">${p.trocadoDe ? `No lugar de ${p.trocadoDe} · ` : ""}${p.equipamento} · ${meta}</p>
+        </div>
+      </div>
+      ${botaoDicas(p, i)}
+      ${htmlTroca(sessao, p, i)}
+      ${htmlHistorico(dados, p)}
+      ${htmlSeriesFeitas(e, tempo)}
+      ${feito ? `<p class="nota nota-ok">Exercício completo!</p>` : `<p class="ex-serie">Série ${e.series.length + 1} de ${e.numSeries}</p>${htmlEditor(p, e, i)}`}
+      ${e.series.length ? `<button class="botao-link" data-acao="desfazer-serie" data-i="${i}">Desfazer última série</button>` : ""}
+    </section>`;
 }
 
 function htmlAtivo(dados, sessao) {
@@ -273,18 +387,24 @@ function htmlAtivo(dados, sessao) {
       <button class="botao-link" data-acao="cancelar-treino">Cancelar treino</button>`;
   }
 
+  const lista = ordem(sessao).map((i, k) => cartaoExercicio(dados, sessao, i, k + 1)).join("");
+
   return `
     <header>
       <p class="rotulo">Treino em andamento</p>
       <h1 class="titulo-tela">${info.titulo}</h1>
       <p class="subtitulo">${info.detalhe} · ${faltam ? `faltam ${faltam} séries` : "todas as séries feitas!"}</p>
-      <button class="botao botao-sec botao-foco" data-acao="foco-entrar">${icones.foco}Modo foco</button>
+      <div class="acoes acoes-topo">
+        <button class="botao botao-sec botao-foco" data-acao="foco-entrar">${icones.foco}Modo foco</button>
+        ${sessao.cheia ? "" : `<button class="botao botao-sec botao-foco" data-acao="cheia">${icones.pessoas}Academia cheia</button>`}
+      </div>
     </header>
     <div class="lista-cartoes">
       ${outroDia ? `<section class="vidro cartao"><p class="nota nota-aviso">Este treino foi começado ${dataTexto} e não foi concluído.</p></section>` : ""}
+      ${sessao.cheia ? cartaoAcademiaCheia(sessao) : ""}
       ${sessao.aquecimento ? cartaoAquecimento(sessao) : ""}
       <p class="dica">Termine cada série sentindo que ainda faria mais 2 repetições.</p>
-      ${sessao.exercicios.map((_, i) => cartaoExercicio(dados, sessao, i)).join("")}
+      ${lista}
       <section class="rodape-treino">${rodape}</section>
     </div>`;
 }
@@ -294,15 +414,15 @@ function htmlAtivo(dados, sessao) {
    ============================================================ */
 
 function htmlFoco(dados, sessao) {
-  const plano = TREINOS[sessao.treino];
-  const total = sessao.exercicios.length;
+  const lista = ordem(sessao);
+  const total = lista.length;
   const i = sessao.atual;
-  const p = plano.exercicios[i];
+  const p = exercicio(sessao, i);
   const e = sessao.exercicios[i];
   const tempo = ehTempo(p.reps);
-  const completo = e.series.length >= e.numSeries;
+  const feito = completo(sessao, i);
   const faltam = seriesFaltando(sessao);
-  const feitos = sessao.exercicios.filter((x) => x.series.length >= x.numSeries).length;
+  const feitos = sessao.exercicios.filter((_, k) => completo(sessao, k)).length;
 
   const topo = `
     <div class="foco-topo">
@@ -325,7 +445,7 @@ function htmlFoco(dados, sessao) {
       </div>`;
   }
 
-  const meio = completo
+  const meio = feito
     ? `<p class="foco-serie completo">Exercício completo!</p>`
     : `<p class="foco-serie">Série <strong>${e.series.length + 1}</strong> de ${e.numSeries}</p>`;
 
@@ -333,16 +453,16 @@ function htmlFoco(dados, sessao) {
     <div class="foco">
       ${topo}
       <div class="foco-meio">
-        <p class="rotulo">Exercício ${i + 1} de ${total}</p>
+        <p class="rotulo">Exercício ${lista.indexOf(i) + 1} de ${total}</p>
         <h1 class="foco-nome">${p.nome}</h1>
-        <p class="foco-info">${p.equipamento} · ${e.numSeries}x${p.reps} · descanso ${p.descanso} s</p>
-        ${botaoDicas(p, i)}
+        <p class="foco-info">${p.trocadoDe ? `No lugar de ${p.trocadoDe} · ` : ""}${p.equipamento} · ${e.numSeries}x${p.reps} · descanso ${p.descanso} s</p>
+        <div class="foco-botoes">${botaoDicas(p, i)}${htmlTroca(sessao, p, i)}</div>
         ${meio}
         ${htmlHistorico(dados, p)}
         ${htmlSeriesFeitas(e, tempo)}
       </div>
       <div class="foco-baixo">
-        ${completo ? `<button class="botao botao-serie" data-acao="foco-proximo">Próximo exercício</button>` : htmlEditor(p, e, i)}
+        ${feito ? `<button class="botao botao-serie" data-acao="foco-proximo">Próximo exercício</button>` : htmlEditor(p, e, i)}
         <div class="foco-navegar">
           <button class="botao botao-sec" data-acao="foco-anterior" aria-label="Exercício anterior">${icones.anterior}Anterior</button>
           <button class="botao botao-sec" data-acao="foco-proximo" aria-label="Próximo exercício">Próximo${icones.proximo}</button>
@@ -372,15 +492,15 @@ function iniciar(dados, letra) {
     aquecimento: true,
     atual: 0,
     fimDescanso: null,
-    exercicios: TREINOS[letra].exercicios.map((p) => {
-      const ultima = ultimaVez(dados, p.nome);
-      return {
-        nome: p.nome,
-        numSeries: semana <= 2 ? 2 : p.series,
-        series: [],
-        rascunho: { carga: ultima?.series[0]?.carga ?? "", reps: alvo(p.reps) },
-      };
-    }),
+    cheia: false,
+    ocupados: [],
+    exercicios: TREINOS[letra].exercicios.map((p) => ({
+      nome: p.nome,
+      numSeries: semana <= 2 ? 2 : p.series,
+      trocado: false,
+      series: [],
+      rascunho: rascunhoInicial(dados, p.nome, p.reps),
+    })),
   };
   telaLigada(true);
 }
@@ -408,7 +528,7 @@ function concluirSerie(sessao, i, botao) {
   faiscasNoBotao(botao);
   if (navigator.vibrate) navigator.vibrate(30);
 
-  const p = TREINOS[sessao.treino].exercicios[i];
+  const p = exercicio(sessao, i);
   const e = sessao.exercicios[i];
   e.series.push({ carga: numeroOuNada(e.rascunho.carga), reps: parseInt(e.rascunho.reps, 10) || alvo(p.reps) });
   sessao.aquecimento = false;
@@ -420,8 +540,7 @@ function concluirSerie(sessao, i, botao) {
     const j = proximoIncompleto(sessao, i);
     if (j !== -1) {
       sessao.atual = j;
-      const pj = TREINOS[sessao.treino].exercicios[j];
-      proximo = `${pj.nome} · série ${sessao.exercicios[j].series.length + 1}`;
+      proximo = `${exercicio(sessao, j).nome} · série ${sessao.exercicios[j].series.length + 1}`;
     }
   }
 
@@ -431,6 +550,25 @@ function concluirSerie(sessao, i, botao) {
     sessao.descansoProximo = proximo;
     abrirDescanso(sessao);
   }
+}
+
+/** Troca pelo substituto (ou volta para o original). Só antes da primeira série. */
+function trocar(dados, sessao, i) {
+  const e = sessao.exercicios[i];
+  if (e.series.length) return;
+  e.trocado = !e.trocado;
+  const p = exercicio(sessao, i);
+  e.nome = p.nome;
+  e.rascunho = rascunhoInicial(dados, p.nome, p.reps);
+  sessao.atual = i;
+}
+
+/** Se o exercício atual ficou com aparelho ocupado, pula para um livre. */
+function fugirDoOcupado(sessao) {
+  const i = sessao.atual;
+  if (!estaBloqueado(sessao, i) || sessao.exercicios[i].series.length) return;
+  const j = proximoIncompleto(sessao, i);
+  if (j !== -1 && !estaBloqueado(sessao, j)) sessao.atual = j;
 }
 
 function terminarTreino(dados, guardar) {
@@ -456,7 +594,7 @@ export function acaoTreino(acao, botao) {
   const sessao = dados.sessaoAtiva;
   const i = Number(botao.dataset.i);
   const e = sessao?.exercicios[i];
-  const passoReps = sessao && ehTempo(TREINOS[sessao.treino].exercicios[i]?.reps ?? "") ? 5 : 1;
+  const passoReps = e && ehTempo(exercicio(sessao, i).reps) ? 5 : 1;
 
   if (acao !== "concluir-treino" && acao !== "cancelar-treino") confirmando = null;
 
@@ -475,8 +613,24 @@ export function acaoTreino(acao, botao) {
       sessao.atual = i;
       break;
     case "dicas":
-      abrirDicas(TREINOS[sessao.treino].exercicios[i].nome);
+      abrirDicas(exercicio(sessao, i).nome);
       return;
+    case "trocar":
+      trocar(dados, sessao, i);
+      break;
+    case "cheia":
+      sessao.cheia = !sessao.cheia;
+      if (sessao.cheia) fugirDoOcupado(sessao);
+      break;
+    case "ocupado": {
+      const nome = botao.dataset.aparelho;
+      sessao.ocupados ||= [];
+      sessao.ocupados = sessao.ocupados.includes(nome)
+        ? sessao.ocupados.filter((a) => a !== nome)
+        : [...sessao.ocupados, nome];
+      fugirDoOcupado(sessao);
+      break;
+    }
     case "foco-entrar":
       sessao.foco = true;
       window.scrollTo(0, 0);
@@ -486,8 +640,10 @@ export function acaoTreino(acao, botao) {
       break;
     case "foco-anterior":
     case "foco-proximo": {
-      const n = sessao.exercicios.length;
-      sessao.atual = (sessao.atual + (acao === "foco-proximo" ? 1 : n - 1)) % n;
+      const lista = ordem(sessao);
+      const n = lista.length;
+      const pos = lista.indexOf(sessao.atual);
+      sessao.atual = lista[(pos + (acao === "foco-proximo" ? 1 : n - 1)) % n];
       break;
     }
     case "carga-menos":

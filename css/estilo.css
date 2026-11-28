@@ -753,6 +753,58 @@ body.modo-foco .conteudo {
 }
 .foco-medalha svg { width: 44px; height: 44px; }
 
+.acoes-topo { margin-top: 14px; }
+.acoes-topo .botao-foco { margin-top: 0; padding: 0 10px; font-size: 14px; white-space: nowrap; }
+
+/* ---------- Trocar exercício ---------- */
+.botao-trocar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.botao-trocar svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.botao-trocar.destaque {
+  border: 1px solid rgba(255, 201, 61, 0.5);
+  background: rgba(255, 201, 61, 0.12);
+  color: var(--dourado);
+}
+
+/* ---------- Modo academia cheia ---------- */
+.cartao-cheia { border-color: rgba(255, 201, 61, 0.3); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--vidro-borda);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip.ocupado {
+  border-color: rgba(255, 93, 93, 0.6);
+  background: rgba(255, 93, 93, 0.16);
+  color: #FF8A8A;
+  text-decoration: line-through;
+}
+.exercicio.bloqueado { opacity: 0.75; border-style: dashed; }
+.foco-botoes { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
 /* ---------- Como executar ---------- */
 .botao-dicas {
   display: inline-flex;

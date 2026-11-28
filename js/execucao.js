@@ -150,19 +150,109 @@ export const DICAS = {
     ],
     erros: ["Puxar o pescoço com as mãos.", "Usar impulso.", "Subir o tronco inteiro em vez de enrolar."],
   },
+
+  /* ---------- Substitutos ---------- */
+  "Afundo com halteres": {
+    como: [
+      "Em pé, um halter em cada mão; dê um passo largo para a frente.",
+      "Desça até os dois joelhos ficarem dobrados em uns 90°.",
+      "Empurre com o pé da frente para voltar.",
+    ],
+    erros: ["Joelho da frente caindo para dentro.", "Passo curto demais (calcanhar sai do chão).", "Tronco caindo para a frente."],
+  },
+  "Agachamento búlgaro no banco": {
+    como: [
+      "Peito do pé de trás apoiado no banco, pé da frente bem à frente.",
+      "Desça reto, dobrando o joelho da frente.",
+      "Suba empurrando com o pé da frente inteiro.",
+    ],
+    erros: ["Pé da frente perto demais do banco.", "Joelho caindo para dentro.", "Perder o equilíbrio por pressa (vá devagar)."],
+  },
+  "Prancha lateral": {
+    como: [
+      "Deitado de lado, antebraço no chão com o cotovelo abaixo do ombro.",
+      "Levante o quadril até o corpo ficar reto.",
+      "Faça o tempo de um lado e depois do outro.",
+    ],
+    erros: ["Quadril caindo.", "Corpo girando para a frente ou para trás."],
+  },
+  "Flexão de braço": {
+    como: [
+      "Mãos um pouco mais abertas que os ombros, corpo reto como na prancha.",
+      "Desça o peito perto do chão, cotovelos a uns 45° do corpo.",
+      "Empurre o chão para subir. Difícil? Apoie os joelhos.",
+    ],
+    erros: ["Quadril caído ou empinado.", "Cotovelos muito abertos.", "Descer só a cabeça."],
+  },
+  "Elevação lateral": {
+    como: [
+      "Em pé, halteres ao lado do corpo, cotovelos levemente dobrados.",
+      "Suba os braços para os lados até a altura dos ombros.",
+      "Desça devagar.",
+    ],
+    erros: ["Usar carga pesada e balançar o corpo.", "Subir acima dos ombros.", "Encolher os ombros."],
+  },
+  "Pullover com halter": {
+    como: [
+      "Deitado no banco, segure um halter com as duas mãos acima do peito.",
+      "Leve o halter para trás da cabeça com os cotovelos levemente dobrados.",
+      "Volte puxando com as costas até acima do peito.",
+    ],
+    erros: ["Descer além do confortável para o ombro.", "Dobrar e esticar os cotovelos (vira tríceps).", "Arquear muito a lombar."],
+  },
+  "Rosca alternada com halteres": {
+    como: [
+      "Em pé, cotovelos colados ao corpo.",
+      "Suba um halter de cada vez, girando a palma para cima.",
+      "Desça devagar antes de subir o outro braço.",
+    ],
+    erros: ["Balançar o tronco.", "Cotovelo indo para a frente.", "Descer rápido."],
+  },
+  "Tríceps francês com halter": {
+    como: [
+      "Sentado, segure um halter com as duas mãos acima da cabeça.",
+      "Desça o halter atrás da cabeça dobrando só os cotovelos.",
+      "Estique os braços para voltar.",
+    ],
+    erros: ["Cotovelos abrindo para os lados.", "Arquear a lombar.", "Carga pesada demais no começo."],
+  },
+  "Crunch no chão": {
+    como: [
+      "Deitado, joelhos dobrados e pés no chão.",
+      "Tire só os ombros do chão, enrolando o tronco.",
+      "Desça devagar.",
+    ],
+    erros: ["Puxar o pescoço com as mãos.", "Usar impulso."],
+  },
 };
+
+/** Substitutos que são o mesmo movimento de um exercício que já tem dica. */
+const MESMA_DICA = {
+  "Agachamento goblet com halter": "Agachamento goblet",
+  "Terra romeno com barra W": "Terra romeno",
+  "Panturrilha em pé no step": "Panturrilha em pé (descida em 3 s)",
+  "Remada unilateral com halter": "Remada unilateral",
+  "Agachamento no Smith": "Agachamento",
+  "Supino reto com halteres": "Supino reto",
+  "Remada baixa na polia": "Remada baixa",
+  "Stiff com halteres": "Stiff",
+};
+
+function dicaDe(nome) {
+  return DICAS[nome] ?? DICAS[MESMA_DICA[nome]];
+}
 
 const iconeFechar = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 let painel = null;
 
 export function temDicas(nome) {
-  return Boolean(DICAS[nome]);
+  return Boolean(dicaDe(nome));
 }
 
 /** Abre o painel de dicas por baixo da tela. */
 export function abrirDicas(nome) {
-  const dica = DICAS[nome];
+  const dica = dicaDe(nome);
   if (!dica) return;
   fecharDicas();
 

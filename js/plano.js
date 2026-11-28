@@ -49,6 +49,39 @@ export const TREINOS = {
   },
 };
 
+/** Equipamento de cada substituto (para o Modo academia cheia e o aviso "cada halter"). */
+export const EQUIPAMENTO_SUBSTITUTO = {
+  "Agachamento goblet com halter": "1 halter",
+  "Terra romeno com barra W": "Barra W",
+  "Afundo com halteres": "Halteres",
+  "Agachamento búlgaro no banco": "Banco + halteres",
+  "Panturrilha em pé no step": "Step",
+  "Prancha lateral": "Chão",
+  "Flexão de braço": "Chão",
+  "Remada unilateral com halter": "Banco + halter",
+  "Elevação lateral": "Halteres",
+  "Pullover com halter": "Banco + halter",
+  "Rosca alternada com halteres": "Halteres",
+  "Tríceps francês com halter": "Halter",
+  "Agachamento no Smith": "Smith",
+  "Supino reto com halteres": "Banco + halteres",
+  "Remada baixa na polia": "Polia",
+  "Stiff com halteres": "Halteres",
+  "Panturrilha sentado": "Banco + halter nos joelhos",
+  "Crunch no chão": "Chão",
+};
+
+/** Aparelhos da academia que podem estar ocupados (nome + como reconhecer no texto do equipamento). */
+export const APARELHOS = [
+  ["Smith", /smith/i],
+  ["Polia", /polia/i],
+  ["Extensora", /extensora/i],
+  ["Banco", /banco/i],
+  ["Step", /step/i],
+  ["Barra W", /barra w/i],
+  ["Halteres", /halter/i],
+];
+
 /** Etapas da corrida (minutos). Sempre 5 min caminhando antes e depois. */
 export const CORRIDA_ETAPAS = [
   { semanas: "1–2", correr: 1, caminhar: 2, repeticoes: 6 },
