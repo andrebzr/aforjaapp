@@ -24,6 +24,8 @@ export function xpDoTreino(treino) {
 }
 
 export function xpDaCorrida(corrida) {
+  // Corrida livre: 20 + 2 por minuto (até 100).
+  if (corrida.livre) return Math.min(100, 20 + 2 * Math.floor((corrida.duracao ?? 0) / 60));
   if (corrida.completa) return XP.corridaCompleta;
   return Math.min(70, 20 + XP.corridaPorBloco * (corrida.blocos ?? 0));
 }

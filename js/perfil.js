@@ -3,6 +3,7 @@ import { ler, salvar, isoData, deIso, somarDias, substituirDados } from "./dados
 import { TREINOS, SESSOES, SONO_META, CORRIDA_ETAPAS } from "./plano.js";
 import { metaAgua, totalAguaDoDia } from "./hoje.js";
 import { prepararSom, bipes, vibrar } from "./timer.js";
+import { CONQUISTAS } from "./conquistas.js";
 
 const icones = {
   gota: '<svg viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg>',
@@ -25,6 +26,8 @@ const objeto = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {})
 function num(v, min, max) {
   return typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : null;
 }
+
+const IDS_CONQUISTAS = new Set(CONQUISTAS.map((c) => c.id));
 
 const NOMES_EXERCICIOS = new Set(
   Object.values(TREINOS).flatMap((t) => t.exercicios.flatMap((e) => [e.nome, e.substituto]))
@@ -88,6 +91,7 @@ export function limparImportado(bruto) {
       completa: c.completa === true,
       tipo: ["C1", "C2", "OPC", "extra"].includes(c.tipo) ? c.tipo : "extra",
       panturrilha: ["sim", "nao"].includes(c.panturrilha) ? c.panturrilha : null,
+      livre: c.livre === true,
     }));
 
   const config = objeto(bruto.config);
@@ -107,6 +111,9 @@ export function limparImportado(bruto) {
     },
     corridaGPS: bruto.corridaGPS !== false,
     rankVisto: num(bruto.rankVisto, 0, 3) ?? 0,
+    conquistas: Object.fromEntries(
+      Object.entries(objeto(bruto.conquistas)).filter(([id, dia]) => IDS_CONQUISTAS.has(id) && ISO.test(String(dia)))
+    ),
     // Nada "em andamento" vem de um backup.
     sessaoAtiva: null,
     corridaAtiva: null,

@@ -22,12 +22,14 @@ const NOME_FASE = {
   correr: "Corra",
   caminhar: "Caminhe",
   desaquecimento: "Caminhe",
+  livre: "Corra",
 };
 const DETALHE_FASE = {
   aquecimento: "Aquecimento",
   correr: "Ritmo leve, dá para conversar",
   caminhar: "Recupere o fôlego",
   desaquecimento: "Desaquecimento",
+  livre: "Corrida livre · no seu ritmo",
 };
 
 /* ============================================================
@@ -203,6 +205,7 @@ function textoGPS(c) {
 let relogioMotor = null;
 let ultimaFase = null;
 let ultimoSegundoAviso = null;
+let ultimaMarca = null; // corrida livre: aviso a cada 5 min
 
 function avisarFase(fase) {
   if (fase.tipo === "correr") {
@@ -220,6 +223,16 @@ function tique() {
   if (!c || c.encerradaEm) return pararMotor();
 
   const pos = posicao(c, decorrido(c));
+  if (c.livre) {
+    const marca = Math.floor(decorrido(c) / 300000); // a cada 5 min
+    if (!c.pausadoEm && ultimaMarca !== null && marca > ultimaMarca) {
+      bipes([{ freq: 1100, dur: 0.15 }, { freq: 1320, dur: 0.25 }]);
+      vibrar([150, 80, 150]);
+    }
+    ultimaMarca = marca;
+    atualizarTela(c, pos);
+    return;
+  }
   if (!c.pausadoEm) {
     if (pos.indice >= c.fases.length) return terminar(dados, true);
     if (ultimaFase !== null && pos.indice !== ultimaFase) avisarFase(c.fases[pos.indice]);
@@ -239,6 +252,7 @@ function ligarMotor() {
   if (!c) return;
   ultimaFase = posicao(c, decorrido(c)).indice;
   ultimoSegundoAviso = null;
+  ultimaMarca = c.livre ? Math.floor(decorrido(c) / 300000) : null;
   clearInterval(relogioMotor);
   relogioMotor = setInterval(tique, 250);
   tique();
@@ -281,10 +295,19 @@ function atualizarTela(c, pos) {
   };
   definir("fase", c.pausadoEm ? "Pausado" : NOME_FASE[fase.tipo]);
   definir("detalhe", c.pausadoEm ? "Toque em Retomar para continuar" : DETALHE_FASE[fase.tipo]);
+  if (c.livre) {
+    definir("fase", c.pausadoEm ? "Pausado" : NOME_FASE.livre);
+    definir("detalhe", c.pausadoEm ? "Toque em Retomar para continuar" : DETALHE_FASE.livre);
+    definir("tempo", relogio(ms));
+    definir("bloco", `${Math.floor(ms / 60000)} min correndo`);
+    definir("proximo", "Bipe a cada 5 min · encerre quando quiser");
+    definir("total", "");
+  } else {
   definir("tempo", relogio(pos.restante));
   definir("bloco", fase.bloco ? `Bloco ${fase.bloco} de ${etapa.repeticoes}` : fase.tipo === "aquecimento" ? "Antes dos blocos" : "Blocos concluídos!");
   definir("proximo", proxima ? `Depois: ${NOME_FASE[proxima.tipo].toLowerCase()} ${minutosTexto(proxima.seg / 60)}` : "Última fase");
   definir("total", `${relogio(ms)} de ${relogio(totalMs(c))}`);
+  }
   definir("dist", c.usarGPS ? `${numero(c.distancia / 1000)} km` : "–");
   definir("ritmo", c.usarGPS ? ritmoTexto(c.distancia, ms) : "–");
   const vel = velocidadeAgora();
@@ -292,7 +315,7 @@ function atualizarTela(c, pos) {
   definir("gps", textoGPS(c));
 
   const barra = raiz.querySelector('[data-c="barra"]');
-  if (barra) barra.style.width = `${Math.min(100, (ms / totalMs(c)) * 100)}%`;
+  if (barra) barra.style.width = c.livre ? "100%" : `${Math.min(100, (ms / totalMs(c)) * 100)}%`;
 }
 
 /* ============================================================
@@ -353,6 +376,14 @@ function htmlInicio(dados) {
         <button class="botao botao-serie" data-acao="corrida-comecar">${icones.play}Começar corrida</button>
       </section>
       <section class="vidro cartao">
+        <div class="cartao-topo">
+          <span class="cartao-icone">${icones.corrida}</span>
+          <div class="cartao-titulos"><p class="rotulo">Sem intervalos</p><h2>Corrida livre</h2></div>
+        </div>
+        <p>Cronômetro e GPS, no seu ritmo, com bipe a cada 5 min. Boa para o sábado e para depois das 8 semanas.</p>
+        <button class="botao botao-sec" data-acao="corrida-livre">${icones.play}Começar corrida livre</button>
+      </section>
+      <section class="vidro cartao">
         <h2>Progresso das etapas</h2>
         <p>${situacao}</p>
         <ol class="etapas">${etapas}</ol>
@@ -411,9 +442,9 @@ function htmlFim(c) {
     <div class="resumo">
       <header class="resumo-topo">
         <span class="resumo-medalha">${icones.corrida}</span>
-        <h1 class="titulo-tela">${c.completa ? "Corrida completa!" : "Corrida encerrada"}</h1>
-        <p class="subtitulo">Etapa ${c.etapa} · ${blocosCompletos(c)} de ${etapa.repeticoes} blocos de corrida</p>
-        <p class="xp-ganho">+${xpDaCorrida({ completa: c.completa, blocos: blocosCompletos(c) })} XP</p>
+        <h1 class="titulo-tela">${c.livre ? "Corrida livre feita!" : c.completa ? "Corrida completa!" : "Corrida encerrada"}</h1>
+        <p class="subtitulo">${c.livre ? `${Math.floor(ms / 60000)} min no seu ritmo` : `Etapa ${c.etapa} · ${blocosCompletos(c)} de ${etapa.repeticoes} blocos de corrida`}</p>
+        <p class="xp-ganho">+${xpDaCorrida({ completa: c.completa, blocos: blocosCompletos(c), livre: c.livre, duracao: ms / 1000 })} XP</p>
       </header>
       <div class="resumo-numeros">
         <div class="vidro"><strong>${relogio(ms)}</strong><span>tempo</span></div>
@@ -455,7 +486,7 @@ export function htmlCorrida() {
    Ações
    ============================================================ */
 
-function comecar(dados) {
+function comecar(dados, livre = false) {
   const hoje = new Date();
   const estado = estadoCorrida(dados, hoje);
   const sessao = sessaoDoDia(dados, hoje);
@@ -467,7 +498,8 @@ function comecar(dados) {
     encerradaEm: null,
     completa: false,
     etapa: estado.etapa,
-    fases: montarFases(estado.etapa),
+    livre,
+    fases: livre ? [{ tipo: "livre", seg: 24 * 3600 }] : montarFases(estado.etapa),
     tipo: ["C1", "C2", "OPC"].includes(sessao.id) && !sessao.feito ? sessao.id : "extra",
     usarGPS: dados.corridaGPS !== false,
     gpsEstado: "desligado",
@@ -491,9 +523,10 @@ function salvarCorrida(dados) {
     etapa: c.etapa,
     duracao: Math.round(decorrido(c) / 1000),
     distancia: c.usarGPS ? Math.round(c.distancia) : null,
-    blocos: blocosCompletos(c),
-    blocosPlano: etapa.repeticoes,
-    completa: c.completa,
+    blocos: c.livre ? 0 : blocosCompletos(c),
+    blocosPlano: c.livre ? 0 : etapa.repeticoes,
+    completa: c.livre ? true : c.completa,
+    livre: Boolean(c.livre),
     tipo: c.tipo,
     panturrilha: null,
   });
@@ -517,7 +550,8 @@ export function acaoCorrida(acao, botao) {
       dados.corridaGPS = dados.corridaGPS === false;
       break;
     case "corrida-comecar":
-      comecar(dados);
+    case "corrida-livre":
+      comecar(dados, acao === "corrida-livre");
       window.scrollTo(0, 0);
       break;
     case "corrida-pausar":

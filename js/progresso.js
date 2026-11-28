@@ -2,8 +2,46 @@
 import { ler } from "./dados.js";
 import { avatarSVG, RANKS } from "./avatar.js";
 import { calcularXP, nivelDoXP, LIMIARES, XP } from "./xp.js";
+import { situacaoConquistas, CATEGORIAS } from "./conquistas.js";
 
 const numero = (v) => Math.round(v).toLocaleString("pt-BR");
+
+export const ICONES_CONQUISTA = {
+  corrida: '<svg viewBox="0 0 24 24"><circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2 1 4M11 15l1.5-5.5L9 10.5 6.5 13M12.5 9.5l3 3 3.5-1"/></svg>',
+  forca: '<svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
+  constancia: '<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.4-5 .3 1.6 1 2.5 2 3 0-3 .6-5.6.6-8z"/></svg>',
+  rotina: '<svg viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg>',
+};
+
+function cartaoConquistas(dados) {
+  const lista = situacaoConquistas(dados);
+  const feitas = lista.filter((c) => c.desbloqueada).length;
+  const grupos = CATEGORIAS.map((cat) => {
+    const itens = lista.filter((c) => c.categoria === cat.id).map((c) => {
+      const quando = c.data
+        ? new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" }).format(new Date(`${c.data}T12:00`))
+        : null;
+      return `
+        <li class="conquista${c.desbloqueada ? " feita" : ""}" style="--cor-cat:${cat.cor}">
+          <span class="conquista-icone">${ICONES_CONQUISTA[cat.id]}</span>
+          <div class="conquista-info">
+            <strong>${c.nome}</strong>
+            <small>${c.desbloqueada ? `Desbloqueada${quando ? ` em ${quando}` : ""}` : c.descricao}</small>
+            ${c.desbloqueada ? "" : `<div class="conquista-barra"><span style="width:${Math.round((c.atual / c.meta) * 100)}%"></span></div><small class="conquista-conta">${c.texto}</small>`}
+          </div>
+        </li>`;
+    }).join("");
+    return `<h3 class="conquista-grupo" style="color:${cat.cor}">${cat.nome}</h3><ul class="conquistas">${itens}</ul>`;
+  }).join("");
+  return `
+    <section class="vidro cartao">
+      <div class="cartao-topo">
+        <h2>Conquistas</h2>
+        <span class="selo">${feitas} de ${lista.length}</span>
+      </div>
+      ${grupos}
+    </section>`;
+}
 
 /** Barra de XP (usada também na aba Hoje). */
 export function htmlBarraXP(progresso, { compacta = false } = {}) {
@@ -59,6 +97,7 @@ export function htmlProgresso() {
         <ol class="ranks">${evolucao}</ol>
         <p class="nota">Cada rank traz mais força, equipamento novo e uma aura mais forte: verde → azul → roxo → dourado.</p>
       </section>
+      ${cartaoConquistas(dados)}
       <section class="vidro cartao">
         <h2>De onde veio seu XP</h2>
         <ul class="tabela-xp">${origem}</ul>
