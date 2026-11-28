@@ -1,0 +1,369 @@
+/* ============================================================
+   Forja — estilo geral
+   ============================================================ */
+
+@font-face {
+  font-family: "Manrope";
+  src: url("../fontes/manrope.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Cores */
+  --fundo: #0A0B0D;
+  --limao: #C6FF3D;
+  --azul: #3DD6FF;
+  --roxo: #A66BFF;
+  --dourado: #FFC93D;
+  --texto: #F2F4F5;
+  --texto-2: #8A9099;
+
+  /* Vidro fosco */
+  --vidro-fundo: rgba(255, 255, 255, 0.05);
+  --vidro-borda: rgba(255, 255, 255, 0.10);
+  --raio: 20px;
+
+  /* Medidas */
+  --altura-barra: 68px;
+  --largura-max: 480px;
+
+  --fonte: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+/* ---------- Brilhos neon no fundo ---------- */
+.brilhos {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.brilho {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.13;
+  animation: flutuar 24s ease-in-out infinite alternate;
+}
+.brilho-verde { background: var(--limao); top: -35vmax; right: -30vmax; }
+.brilho-azul  { background: var(--azul);  bottom: -40vmax; left: -35vmax; animation-delay: -8s; opacity: 0.09; }
+.brilho-roxo  { background: var(--roxo);  top: 40%; right: -45vmax; animation-delay: -16s; opacity: 0.07; }
+
+@keyframes flutuar {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(-6vmax, 5vmax); }
+}
+
+/* ---------- Área de conteúdo ---------- */
+.conteudo {
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 16px
+           calc(var(--altura-barra) + env(safe-area-inset-bottom) + 28px);
+  outline: none;
+}
+
+.tela { animation: entrar 0.22s ease-out; }
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Topo com a marca */
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: var(--texto-2);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.28em;
+}
+.marca img { width: 30px; height: 30px; border-radius: 9px; }
+
+/* Saudação */
+.saudacao {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.destaque {
+  color: var(--limao);
+  text-shadow: 0 0 22px rgba(198, 255, 61, 0.45);
+}
+.data {
+  margin-top: 6px;
+  color: var(--texto-2);
+  font-weight: 600;
+  font-size: 15px;
+}
+.data::first-letter { text-transform: uppercase; }
+
+.titulo-tela {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.subtitulo {
+  margin-top: 6px;
+  color: var(--texto-2);
+  font-size: 15px;
+}
+
+/* ---------- Cartões de vidro fosco ---------- */
+.vidro {
+  background: var(--vidro-fundo);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--raio);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.lista-cartoes {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+.grade-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cartao { padding: 18px; }
+.cartao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 10px;
+}
+.cartao-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(198, 255, 61, 0.12);
+  color: var(--limao);
+  flex: none;
+}
+.cartao-icone svg { width: 20px; height: 20px; }
+.cartao-icone.azul    { background: rgba(61, 214, 255, 0.12); color: var(--azul); }
+.cartao-icone.roxo    { background: rgba(166, 107, 255, 0.14); color: var(--roxo); }
+.cartao-icone.dourado { background: rgba(255, 201, 61, 0.12); color: var(--dourado); }
+
+.cartao h2 { font-size: 16px; font-weight: 700; }
+.cartao p  { color: var(--texto-2); font-size: 14px; }
+
+.selo {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--vidro-borda);
+  color: var(--texto-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.cartao-destaque {
+  border-color: rgba(198, 255, 61, 0.28);
+  background:
+    linear-gradient(135deg, rgba(198, 255, 61, 0.10), rgba(198, 255, 61, 0) 60%),
+    var(--vidro-fundo);
+}
+
+/* Ícones em traço (barra e cartões) */
+.barra svg, .cartao-icone svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.barra svg .cheio { fill: currentColor; stroke: none; }
+
+/* ---------- Barra de navegação inferior ---------- */
+.barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0 max(6px, calc((100% - var(--largura-max)) / 2)) env(safe-area-inset-bottom);
+  background: rgba(14, 16, 19, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+.barra a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--altura-barra);
+  color: var(--texto-2);
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: color 0.15s ease;
+}
+.barra a svg {
+  width: 26px;
+  height: 26px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.barra a:active svg { transform: scale(0.9); }
+.barra a[aria-current="page"] { color: var(--limao); }
+.barra a[aria-current="page"] svg { filter: drop-shadow(0 0 6px rgba(198, 255, 61, 0.6)); }
+.barra a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--limao);
+  box-shadow: 0 0 12px var(--limao);
+}
+.barra a:focus-visible {
+  outline: 2px solid var(--limao);
+  outline-offset: -6px;
+  border-radius: 14px;
+}
+
+/* ---------- Tela de abertura ---------- */
+.abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(198, 255, 61, 0.10), transparent 55%),
+    var(--fundo);
+  transition: opacity 0.45s ease, visibility 0.45s;
+  cursor: pointer;
+}
+.abertura.saindo { opacity: 0; visibility: hidden; }
+
+.abertura-centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.abertura-logo {
+  position: relative;
+  width: 180px;
+  animation: surgir 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.abertura-logo svg { display: block; width: 100%; overflow: visible; }
+
+.ab-chama {
+  transform-origin: 268px 280px;
+  transform-box: view-box;
+  animation: acender 0.6s 0.35s ease-out both, tremer 1.4s 0.95s ease-in-out infinite;
+  filter: drop-shadow(0 0 14px rgba(198, 255, 61, 0.7));
+}
+.ab-fio { animation: aquecer 0.6s 0.35s ease-out both; }
+
+.abertura-nome {
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em; /* compensa o espaço da última letra */
+  color: var(--texto);
+  animation: aparecer 0.5s 0.65s ease-out both;
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(18px) scale(0.85); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes acender {
+  from { opacity: 0; transform: scale(0.2, 0.1); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes tremer {
+  0%, 100% { transform: scale(1, 1); }
+  50%      { transform: scale(0.97, 1.04); }
+}
+@keyframes aquecer {
+  from { opacity: 0.1; }
+  to   { opacity: 0.95; }
+}
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(6px); letter-spacing: 0.6em; }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Faíscas: pontinhos que saltam da bigorna */
+.faiscas {
+  position: absolute;
+  left: 57%;
+  top: 58%;
+  width: 0;
+  height: 0;
+}
+.faisca {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: var(--t, 4px);
+  height: var(--t, 4px);
+  border-radius: 50%;
+  background: var(--cor, var(--limao));
+  box-shadow: 0 0 8px var(--cor, var(--limao));
+  opacity: 0;
+  animation: faisca var(--dur, 0.9s) var(--atraso, 0.4s) cubic-bezier(0.15, 0.7, 0.4, 1) forwards;
+}
+@keyframes faisca {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  70%  { opacity: 1; transform: translate(calc(var(--dx) * 0.85), var(--dy)) scale(0.8); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 40px)) scale(0.4); }
+}
+
+/* ---------- Menos movimento (acessibilidade) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.15s !important;
+  }
+  .faiscas { display: none; }
+}
