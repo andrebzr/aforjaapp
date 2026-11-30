@@ -111,6 +111,7 @@ export function limparImportado(bruto) {
     },
     corridaGPS: bruto.corridaGPS !== false,
     rankVisto: num(bruto.rankVisto, 0, 3) ?? 0,
+    sequenciaVista: ISO.test(String(bruto.sequenciaVista ?? "")) ? bruto.sequenciaVista : null,
     conquistas: Object.fromEntries(
       Object.entries(objeto(bruto.conquistas)).filter(([id, dia]) => IDS_CONQUISTAS.has(id) && ISO.test(String(dia)))
     ),

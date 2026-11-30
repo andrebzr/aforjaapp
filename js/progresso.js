@@ -3,6 +3,12 @@ import { ler } from "./dados.js";
 import { avatarSVG, RANKS } from "./avatar.js";
 import { calcularXP, nivelDoXP, LIMIARES, XP } from "./xp.js";
 import { situacaoConquistas, CATEGORIAS } from "./conquistas.js";
+import {
+  calcularSequencia, proximaMeta, semanaDaSequencia, htmlSemana, textoDias, fraseSequencia, ICONE_CHAMA,
+} from "./sequencia.js";
+import {
+  calcularRecordes, marcaPrincipal, recordeRecente, textoMarca, NOMES_CORRIDA, ICONE_TROFEU,
+} from "./recordes.js";
 
 const numero = (v) => Math.round(v).toLocaleString("pt-BR");
 
@@ -40,6 +46,85 @@ function cartaoConquistas(dados) {
         <span class="selo">${feitas} de ${lista.length}</span>
       </div>
       ${grupos}
+    </section>`;
+}
+
+const dataCurta = (iso) =>
+  new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00`));
+
+function linhaRecorde(nome, medida, marca) {
+  const novo = recordeRecente(marca);
+  return `
+    <li class="recorde-linha${novo ? " novo" : ""}">
+      <div class="recorde-info">
+        <strong>${nome}</strong>
+        <small>${marca.recordeEm ? `Recorde em ${dataCurta(marca.recordeEm)}` : `Marca de ${dataCurta(marca.data)}`}</small>
+      </div>
+      ${novo ? `<span class="selo selo-recorde">Novo</span>` : ""}
+      <span class="recorde-valor">${textoMarca(medida, marca)}</span>
+    </li>`;
+}
+
+/** Cartão "Recordes pessoais": a melhor marca de cada exercício e da corrida. */
+function cartaoRecordes(dados) {
+  const { exercicios, corrida, eventos } = calcularRecordes(dados);
+  const lista = Object.entries(exercicios)
+    .map(([nome, marcas]) => ({ nome, marca: marcaPrincipal(marcas) }))
+    .filter((x) => x.marca)
+    // Recordes recentes primeiro; depois, as marcas mais novas.
+    .sort((a, b) => (recordeRecente(b.marca) - recordeRecente(a.marca))
+      || (b.marca.recordeEm ?? b.marca.data).localeCompare(a.marca.recordeEm ?? a.marca.data));
+  const corridas = ["distancia", "semParar", "ritmo"].filter((m) => corrida[m]);
+
+  let corpo;
+  if (!lista.length && !corridas.length) {
+    corpo = `<p>Complete um treino ou uma corrida para registrar suas primeiras marcas. Da próxima vez que superar uma delas, é recorde!</p>`;
+  } else {
+    corpo = `
+      ${corridas.length ? `
+        <h3 class="conquista-grupo" style="color:var(--azul)">Corrida</h3>
+        <ul class="recordes">${corridas.map((m) => linhaRecorde(NOMES_CORRIDA[m], m, corrida[m])).join("")}</ul>` : ""}
+      ${lista.length ? `
+        <h3 class="conquista-grupo" style="color:var(--limao)">Musculação</h3>
+        <ul class="recordes">${lista.map((x) => linhaRecorde(x.nome, x.marca.medida, x.marca)).join("")}</ul>` : ""}
+      <p class="nota">A primeira vez num exercício vira a sua marca. Superou? É recorde.</p>`;
+  }
+  return `
+    <section class="vidro cartao" id="recordes">
+      <div class="cartao-topo">
+        <span class="cartao-icone dourado">${ICONE_TROFEU}</span>
+        <h2>Recordes pessoais</h2>
+        <span class="selo selo-recorde">${eventos.length} batido${eventos.length === 1 ? "" : "s"}</span>
+      </div>
+      ${corpo}
+    </section>`;
+}
+
+/** Cartão "Sequência": dias seguidos, melhor sequência e próxima meta. */
+function cartaoSequencia(dados) {
+  const s = calcularSequencia(dados);
+  const { meta, falta } = proximaMeta(s.atual);
+  const frase = fraseSequencia(s);
+  const pct = Math.round((s.atual / meta) * 100);
+  return `
+    <section class="vidro cartao cartao-sequencia${s.feitoHoje ? " acesa" : ""}" id="sequencia">
+      <div class="seq-topo">
+        <span class="seq-chama grande">${ICONE_CHAMA}</span>
+        <div>
+          <p class="rotulo">Sequência</p>
+          <p class="seq-numero"><strong>${s.atual}</strong> ${s.atual === 1 ? "dia" : "dias"}</p>
+          <p class="seq-frase ${frase.classe}">${frase.texto}</p>
+        </div>
+      </div>
+      ${htmlSemana(semanaDaSequencia(dados))}
+      <div class="seq-meta">
+        <div class="progresso dourado" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Rumo à meta de ${meta} dias"><span style="width:${pct}%"></span></div>
+        <p class="nota">Faltam <strong>${textoDias(falta)}</strong> para a meta de ${meta} dias</p>
+      </div>
+      <ul class="tabela-xp">
+        <li><span>Melhor sequência</span><strong>${textoDias(s.melhor)}</strong></li>
+      </ul>
+      <p class="nota">Conta treino, corrida ou alongamento. Sábado é livre: se descansar, a sequência não quebra (mas também não soma).</p>
     </section>`;
 }
 
@@ -92,11 +177,13 @@ export function htmlProgresso() {
         <h2 class="rank-nome">${rank.nome}</h2>
         ${htmlBarraXP(progresso)}
       </section>
+      ${cartaoSequencia(dados)}
       <section class="vidro cartao">
         <h2>Evolução</h2>
         <ol class="ranks">${evolucao}</ol>
         <p class="nota">Cada rank traz mais força, equipamento novo e uma aura mais forte: verde → azul → roxo → dourado.</p>
       </section>
+      ${cartaoRecordes(dados)}
       ${cartaoConquistas(dados)}
       <section class="vidro cartao">
         <h2>De onde veio seu XP</h2>

@@ -3,8 +3,12 @@
 import { ler, salvar, isoData, deIso } from "./dados.js";
 import { TREINOS, SESSOES, EQUIPAMENTO_SUBSTITUTO, APARELHOS } from "./plano.js";
 import { sessaoDoDia, semanaDoPrograma } from "./hoje.js";
-import { abrirTanque, fecharTanque, prepararSom, vibrar } from "./timer.js";
-import { faiscasNoBotao } from "./faiscas.js";
+import { abrirTanque, fecharTanque, prepararSom, vibrar, bipes } from "./timer.js";
+import { faiscasNoBotao, CORES_RECORDE } from "./faiscas.js";
+import {
+  calcularRecordes, seriesRecorde, marcaPrincipal, recordesDoTreino, textoMarca, textoMarcaCurto, medidaDaSerie,
+  htmlCartaoRecordes,
+} from "./recordes.js";
 import { xpDoTreino } from "./xp.js";
 import { abrirDicas, temDicas, fecharDicas } from "./execucao.js";
 import { manterTelaLigada } from "./tela.js";
@@ -22,6 +26,7 @@ const icones = {
   pessoas: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15 14.6c2.3-.2 4.4 1 5 4.4"/></svg>',
   anterior: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   proximo: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  trofeu: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>',
 };
 
 /* ============================================================
@@ -66,6 +71,11 @@ function ultimaVez(dados, nome) {
     if (ex) return { data: dados.historico[i].data, series: ex.series };
   }
   return null;
+}
+
+/** Marcas (recordes) de um exercício, sem contar o treino em andamento. */
+function marcasAntes(dados, nome) {
+  return calcularRecordes(dados).exercicios[nome];
 }
 
 function rascunhoInicial(dados, nome, reps) {
@@ -247,6 +257,10 @@ function htmlHistorico(dados, p) {
   }
   const quando = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" }).format(deIso(ultima.data));
   let html = `<p class="nota">Última vez (${quando}): <strong>${ultima.series.map((s) => textoSerie(s, tempo)).join(" · ")}</strong></p>`;
+  const recorde = marcaPrincipal(marcasAntes(dados, p.nome));
+  if (recorde) {
+    html += `<p class="nota nota-recorde">${icones.trofeu}Seu recorde: <strong>${textoMarca(recorde.medida, recorde)}</strong></p>`;
+  }
   const bateuTudo = ultima.series.length >= 2 && ultima.series.every((s) => s.reps >= alvo(p.reps));
   if (bateuTudo && !tempo) {
     html += `<p class="nota nota-ok">Você completou todas as repetições da última vez: tente subir um pouco a carga.</p>`;
@@ -254,10 +268,14 @@ function htmlHistorico(dados, p) {
   return html;
 }
 
-function htmlSeriesFeitas(e, tempo) {
+/** Séries já feitas. As que bateram recorde ganham o selo dourado. */
+function htmlSeriesFeitas(dados, e, tempo) {
   if (!e.series.length) return "";
+  const recordes = seriesRecorde(marcasAntes(dados, e.nome), e.series, tempo);
   return `<ol class="series-feitas">${e.series
-    .map((s, k) => `<li><span>${k + 1}ª</span>${textoSerie(s, tempo)}</li>`)
+    .map((s, k) => recordes[k]
+      ? `<li class="recorde"><span>${k + 1}ª</span>${textoSerie(s, tempo)}<em>${icones.trofeu}Recorde!</em></li>`
+      : `<li><span>${k + 1}ª</span>${textoSerie(s, tempo)}</li>`)
     .join("")}</ol>`;
 }
 
@@ -376,7 +394,7 @@ function cartaoExercicio(dados, sessao, i, posicao) {
       ${botaoDicas(p, i)}
       ${htmlTroca(sessao, p, i)}
       ${htmlHistorico(dados, p)}
-      ${htmlSeriesFeitas(e, tempo)}
+      ${htmlSeriesFeitas(dados, e, tempo)}
       ${feito ? `<p class="nota nota-ok">Exercício completo!</p>` : `<p class="ex-serie">Série ${e.series.length + 1} de ${e.numSeries}</p>${htmlEditor(p, e, i)}`}
       ${e.series.length ? `<button class="botao-link" data-acao="desfazer-serie" data-i="${i}">Desfazer última série</button>` : ""}
     </section>`;
@@ -482,7 +500,7 @@ function htmlFoco(dados, sessao) {
         <div class="foco-botoes">${botaoDicas(p, i)}${htmlTroca(sessao, p, i)}</div>
         ${meio}
         ${htmlHistorico(dados, p)}
-        ${htmlSeriesFeitas(e, tempo)}
+        ${htmlSeriesFeitas(dados, e, tempo)}
       </div>
       <div class="foco-baixo">
         ${feito ? `<button class="botao botao-serie" data-acao="foco-proximo">Próximo exercício</button>` : htmlEditor(p, e, i)}
@@ -530,6 +548,7 @@ export function calcularResumo(dados, indice) {
     melhorias: [],
     primeiraVez: [],
     subirCarga: [],
+    recordes: recordesDoTreino(dados, indice),
   };
 
   for (const ex of treino.exercicios) {
@@ -591,6 +610,7 @@ function htmlResumo(dados, indice) {
         <div class="vidro"><strong>${r.series}/${r.seriesPlano}</strong><span>séries</span></div>
       </div>
       <div class="lista-cartoes">
+        ${htmlCartaoRecordes(r.recordes)}
         <section class="vidro cartao cartao-destaque">
           <h2>O que melhorou</h2>
           ${melhorou}
@@ -652,6 +672,7 @@ function abrirDescanso(sessao) {
     total: sessao.descansoTotal,
     titulo: "Descanso",
     proximo: `Próximo: ${sessao.descansoProximo}`,
+    destaque: sessao.descansoDestaque,
     aoAjustar: (fim, total) => {
       sessao.fimDescanso = fim;
       sessao.descansoTotal = total;
@@ -664,15 +685,28 @@ function abrirDescanso(sessao) {
   });
 }
 
-function concluirSerie(sessao, i, botao) {
+function concluirSerie(dados, sessao, i, botao) {
   prepararSom();
-  faiscasNoBotao(botao);
-  vibrar(30);
 
   const p = exercicio(sessao, i);
   const e = sessao.exercicios[i];
+  const tempo = ehTempo(p.reps);
   e.series.push({ carga: numeroOuNada(e.rascunho.carga), reps: parseInt(e.rascunho.reps, 10) || alvo(p.reps) });
   sessao.aquecimento = false;
+
+  // Bateu recorde? Faíscas douradas, vibração e bipe de comemoração.
+  const bateuRecorde = seriesRecorde(marcasAntes(dados, p.nome), e.series, tempo).at(-1);
+  if (bateuRecorde) {
+    const serie = medidaDaSerie(e.series.at(-1), tempo);
+    sessao.descansoDestaque = `Novo recorde · ${textoMarcaCurto(serie.medida, serie)}`;
+    faiscasNoBotao(botao, 56, CORES_RECORDE);
+    vibrar([50, 40, 50, 40, 160]);
+    bipes([{ freq: 990, dur: 0.1 }, { freq: 1320, dur: 0.25 }]);
+  } else {
+    sessao.descansoDestaque = null;
+    faiscasNoBotao(botao);
+    vibrar(30);
+  }
 
   let proximo = null;
   if (e.series.length < e.numSeries) {
@@ -801,7 +835,7 @@ export function acaoTreino(acao, botao) {
       e.rascunho.reps = (parseInt(e.rascunho.reps, 10) || 0) + passoReps;
       break;
     case "concluir-serie":
-      concluirSerie(sessao, i, botao);
+      concluirSerie(dados, sessao, i, botao);
       break;
     case "desfazer-serie":
       e.series.pop();
@@ -827,7 +861,8 @@ export function acaoTreino(acao, botao) {
       window.scrollTo(0, 0);
       setTimeout(() => {
         const medalha = document.querySelector(".resumo-medalha");
-        if (medalha) faiscasNoBotao(medalha, 40);
+        const teveRecorde = Boolean(document.querySelector(".cartao-recorde"));
+        if (medalha) faiscasNoBotao(medalha, teveRecorde ? 56 : 40, teveRecorde ? CORES_RECORDE : undefined);
         vibrar([60, 40, 120]);
       }, 80);
       return;

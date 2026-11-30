@@ -50,6 +50,7 @@ function dadosNovos() {
     alongamentoAtivo: null,
     config: { som: true, vibrar: true, aguaMetaMl: 3000 },
     rankVisto: 0, // último rank comemorado
+    sequenciaVista: null, // último dia em que a chama da sequência acendeu (animação)
   };
 }
 

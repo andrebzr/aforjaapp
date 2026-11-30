@@ -1518,3 +1518,195 @@ body.modo-foco .conteudo {
   /* Aura parada, mas visível */
   .avatar.animado .chama { animation: none !important; opacity: var(--op); }
 }
+
+/* ============================================================
+   Recordes pessoais (dourado)
+   ============================================================ */
+.nota-recorde { color: var(--dourado) !important; font-weight: 700; }
+.nota-recorde strong { color: var(--dourado) !important; }
+.nota-recorde svg,
+.series-feitas em svg {
+  width: 14px; height: 14px; margin: -2px 5px 0 0; vertical-align: middle;
+  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.series-feitas li.recorde {
+  background: rgba(255, 201, 61, 0.12);
+  border-color: rgba(255, 201, 61, 0.55);
+  box-shadow: 0 0 14px rgba(255, 201, 61, 0.25);
+  animation: recorde-brilho 0.7s ease-out;
+}
+.series-feitas li.recorde span { color: var(--dourado); }
+.series-feitas em {
+  margin-left: 8px;
+  color: var(--dourado);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+@keyframes recorde-brilho {
+  from { transform: scale(0.85); box-shadow: 0 0 0 rgba(255, 201, 61, 0); }
+  60%  { transform: scale(1.06); box-shadow: 0 0 26px rgba(255, 201, 61, 0.6); }
+  to   { transform: scale(1); }
+}
+
+.selo-recorde {
+  color: var(--dourado);
+  border-color: rgba(255, 201, 61, 0.45);
+  background: rgba(255, 201, 61, 0.10);
+}
+
+.cartao-recorde {
+  border-color: rgba(255, 201, 61, 0.45);
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 201, 61, 0.16), transparent 60%),
+    var(--vidro-fundo);
+  box-shadow: 0 0 30px rgba(255, 201, 61, 0.12);
+}
+.cartao-recorde h2 { color: var(--dourado); text-shadow: 0 0 16px rgba(255, 201, 61, 0.45); }
+.lista-recordes { margin: 0; padding: 0; list-style: none; }
+.lista-recordes li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--vidro-borda);
+  font-size: 15px;
+}
+.lista-recordes li:first-child { border-top: 0; }
+.recorde-valores { color: var(--texto-2); white-space: nowrap; }
+.recorde-valores strong { color: var(--dourado); font-weight: 800; }
+
+.recordes { margin: 0 0 4px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.recorde-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--vidro-borda);
+}
+.recorde-linha.novo {
+  border-color: rgba(255, 201, 61, 0.45);
+  background: rgba(255, 201, 61, 0.07);
+}
+.recorde-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.recorde-info strong { font-size: 14.5px; }
+.recorde-info small { color: var(--texto-2); font-size: 12px; }
+.recorde-linha .selo { margin-left: 0; }
+.recorde-valor {
+  flex: none;
+  color: var(--texto);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.recorde-linha.novo .recorde-valor { color: var(--dourado); }
+
+/* Aviso dentro do timer de descanso */
+.tanque-destaque {
+  margin-bottom: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 201, 61, 0.6);
+  background: rgba(255, 201, 61, 0.14);
+  color: var(--dourado);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.tanque-verde .tanque-destaque { color: #0A0B0D; border-color: rgba(10, 11, 13, 0.45); background: rgba(10, 11, 13, 0.08); }
+
+/* ============================================================
+   Sequência diária (chama)
+   ============================================================ */
+.seq-hoje {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.seq-chama {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--texto-2);
+}
+.seq-chama svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.seq-chama.grande { width: 60px; height: 60px; border-radius: 18px; }
+.seq-chama.grande svg { width: 36px; height: 36px; }
+
+/* Chama acesa: preenchida, do verde-limão ao dourado, com brilho */
+.acesa .seq-chama {
+  color: var(--limao);
+  background: radial-gradient(circle at 50% 70%, rgba(255, 201, 61, 0.30), rgba(198, 255, 61, 0.10) 70%);
+  box-shadow: 0 0 18px rgba(198, 255, 61, 0.30);
+}
+.acesa .seq-chama svg { fill: rgba(198, 255, 61, 0.35); filter: drop-shadow(0 0 6px rgba(198, 255, 61, 0.7)); }
+.acendeu .seq-chama { animation: chama-acender 0.9s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.acendeu .seq-chama svg { animation: chama-tremular 0.9s ease-out; }
+@keyframes chama-acender {
+  0%   { transform: scale(0.6); box-shadow: 0 0 0 rgba(198, 255, 61, 0); }
+  55%  { transform: scale(1.18); box-shadow: 0 0 34px rgba(255, 201, 61, 0.7); }
+  100% { transform: scale(1); }
+}
+@keyframes chama-tremular {
+  0%   { transform: translateY(6px) scaleY(0.4); opacity: 0.2; }
+  60%  { transform: translateY(-2px) scaleY(1.12); opacity: 1; }
+  100% { transform: none; }
+}
+
+.seq-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.seq-textos strong { font-size: 15px; font-weight: 800; white-space: nowrap; }
+.acesa .seq-textos strong { color: var(--limao); }
+.seq-textos small { color: var(--texto-2); font-size: 11.5px; font-weight: 700; line-height: 1.25; }
+.seq-textos small.ok, .seq-frase.ok { color: var(--limao); }
+.seq-textos small.aviso, .seq-frase.aviso { color: var(--dourado); }
+
+/* Bolinhas da semana */
+.seq-semana {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.seq-dia {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  color: var(--texto-2);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.seq-dia.feito { background: var(--limao); border-color: var(--limao); color: #0A0B0D; box-shadow: 0 0 8px rgba(198, 255, 61, 0.45); }
+.seq-dia.hoje { border-color: var(--limao); color: var(--limao); }
+.seq-dia.livre { border-style: dashed; }
+.seq-dia.perdido { border-color: rgba(255, 255, 255, 0.08); color: rgba(138, 144, 153, 0.5); background: rgba(255, 255, 255, 0.03); }
+.seq-dia.futuro, .seq-dia.antes { border-color: rgba(255, 255, 255, 0.07); color: rgba(138, 144, 153, 0.55); }
+
+/* Cartão na aba Progresso */
+.seq-topo { display: flex; align-items: center; gap: 14px; }
+.seq-numero { color: var(--texto) !important; font-size: 15px !important; font-weight: 700; }
+.seq-numero strong { font-size: 34px; font-weight: 800; line-height: 1.1; }
+.acesa .seq-numero strong { color: var(--limao); text-shadow: 0 0 18px rgba(198, 255, 61, 0.45); }
+.seq-frase { font-size: 13px !important; font-weight: 700; }
+.cartao-sequencia .seq-semana { justify-content: space-between; }
+.cartao-sequencia .seq-dia { width: 36px; height: 36px; font-size: 13px; border-width: 2px; }
+.seq-meta { display: grid; gap: 6px; }
