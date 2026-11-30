@@ -3,6 +3,7 @@
 import { ler, salvar, isoData, deIso, somarDias } from "./dados.js";
 import { AGUA_META_ML, SONO_META } from "./plano.js";
 import { contarRecordes, minutosSemParar } from "./recordes.js";
+import { calcularSequencia } from "./sequencia.js";
 
 /* ============================================================
    Ajudantes
@@ -20,16 +21,6 @@ export function melhorSequencia(datas) {
     anterior = d;
   }
   return melhor;
-}
-
-/** Dias com alguma atividade (treino, corrida, alongamento ou dia marcado como feito). */
-export function diasAtivos(dados) {
-  return [
-    ...Object.keys(dados.feitos ?? {}),
-    ...(dados.historico ?? []).map((t) => t.data),
-    ...(dados.corridas ?? []).map((c) => c.data),
-    ...(dados.alongamentos ?? []),
-  ];
 }
 
 /** Melhor proporção "carga atual / primeira carga" entre os exercícios. */
@@ -119,9 +110,9 @@ export const CONQUISTAS = [
   },
   ...[7, 30, 100].map((dias) => ({
     id: `sequencia-${dias}`, categoria: "constancia", nome: `${dias} dias seguidos`,
-    descricao: `Fazer alguma atividade ${dias} dias seguidos (alongar no descanso conta).`,
+    descricao: `Fazer alguma atividade ${dias} dias seguidos (alongar no descanso conta; sábado é livre).`,
     progresso: (d) => {
-      const s = melhorSequencia(diasAtivos(d));
+      const s = calcularSequencia(d).melhor;
       return { atual: Math.min(dias, s), meta: dias, texto: `${Math.min(dias, s)} de ${dias} dias` };
     },
   })),

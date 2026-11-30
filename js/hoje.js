@@ -9,6 +9,9 @@ import { vibrar } from "./timer.js";
 import { progressoXP } from "./xp.js";
 import { htmlBarraXP } from "./progresso.js";
 import { RANKS } from "./avatar.js";
+import {
+  calcularSequencia, semanaDaSequencia, htmlSemana, textoDias, fraseSequencia, ICONE_CHAMA,
+} from "./sequencia.js";
 
 /** Rank + barra de XP pequena no topo (toque leva para a aba Progresso). */
 function htmlRankHoje(dados) {
@@ -18,6 +21,30 @@ function htmlRankHoje(dados) {
     <a class="rank-hoje vidro" href="#progresso" style="--cor-rank:${rank.cor}">
       <span class="rank-hoje-nome">${rank.nome}</span>
       ${htmlBarraXP(p, { compacta: true })}
+    </a>`;
+}
+
+/** Chama da sequência + bolinhas da semana (toque leva para a aba Progresso). */
+function htmlSequenciaHoje(dados, agora) {
+  const s = calcularSequencia(dados, agora);
+  const frase = fraseSequencia(s);
+  // A chama acende com animação só na primeira vez do dia.
+  const hoje = isoData(agora);
+  const acendeu = s.feitoHoje && dados.sequenciaVista !== hoje;
+  if (acendeu) {
+    dados.sequenciaVista = hoje;
+    salvar();
+  }
+  const titulo = s.atual ? `${textoDias(s.atual)} seguido${s.atual === 1 ? "" : "s"}` : "Acenda a chama";
+  return `
+    <a class="seq-hoje vidro${s.feitoHoje ? " acesa" : ""}${acendeu ? " acendeu" : ""}" href="#progresso"
+       aria-label="Sequência: ${titulo}. ${frase.texto}.">
+      <span class="seq-chama">${ICONE_CHAMA}</span>
+      <span class="seq-textos">
+        <strong>${titulo}</strong>
+        <small class="${frase.classe}">${frase.texto}</small>
+      </span>
+      ${htmlSemana(semanaDaSequencia(dados, agora))}
     </a>`;
 }
 
@@ -328,6 +355,7 @@ export function htmlHoje() {
       <h1 class="saudacao">${saudacaoHTML(agora.getHours())}</h1>
       <p class="data">${dataPorExtenso(agora)}</p>
       ${htmlRankHoje(dados)}
+      ${htmlSequenciaHoje(dados, agora)}
     </header>
     <div class="lista-cartoes">
       ${htmlCheckPanturrilha(dados, agora)}

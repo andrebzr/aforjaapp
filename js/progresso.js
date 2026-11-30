@@ -4,6 +4,9 @@ import { avatarSVG, RANKS } from "./avatar.js";
 import { calcularXP, nivelDoXP, LIMIARES, XP } from "./xp.js";
 import { situacaoConquistas, CATEGORIAS } from "./conquistas.js";
 import {
+  calcularSequencia, proximaMeta, semanaDaSequencia, htmlSemana, textoDias, fraseSequencia, ICONE_CHAMA,
+} from "./sequencia.js";
+import {
   calcularRecordes, marcaPrincipal, recordeRecente, textoMarca, NOMES_CORRIDA, ICONE_TROFEU,
 } from "./recordes.js";
 
@@ -97,6 +100,34 @@ function cartaoRecordes(dados) {
     </section>`;
 }
 
+/** Cartão "Sequência": dias seguidos, melhor sequência e próxima meta. */
+function cartaoSequencia(dados) {
+  const s = calcularSequencia(dados);
+  const { meta, falta } = proximaMeta(s.atual);
+  const frase = fraseSequencia(s);
+  const pct = Math.round((s.atual / meta) * 100);
+  return `
+    <section class="vidro cartao cartao-sequencia${s.feitoHoje ? " acesa" : ""}" id="sequencia">
+      <div class="seq-topo">
+        <span class="seq-chama grande">${ICONE_CHAMA}</span>
+        <div>
+          <p class="rotulo">Sequência</p>
+          <p class="seq-numero"><strong>${s.atual}</strong> ${s.atual === 1 ? "dia" : "dias"}</p>
+          <p class="seq-frase ${frase.classe}">${frase.texto}</p>
+        </div>
+      </div>
+      ${htmlSemana(semanaDaSequencia(dados))}
+      <div class="seq-meta">
+        <div class="progresso dourado" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Rumo à meta de ${meta} dias"><span style="width:${pct}%"></span></div>
+        <p class="nota">Faltam <strong>${textoDias(falta)}</strong> para a meta de ${meta} dias</p>
+      </div>
+      <ul class="tabela-xp">
+        <li><span>Melhor sequência</span><strong>${textoDias(s.melhor)}</strong></li>
+      </ul>
+      <p class="nota">Conta treino, corrida ou alongamento. Sábado é livre: se descansar, a sequência não quebra (mas também não soma).</p>
+    </section>`;
+}
+
 /** Barra de XP (usada também na aba Hoje). */
 export function htmlBarraXP(progresso, { compacta = false } = {}) {
   const rank = RANKS[progresso.nivel];
@@ -146,6 +177,7 @@ export function htmlProgresso() {
         <h2 class="rank-nome">${rank.nome}</h2>
         ${htmlBarraXP(progresso)}
       </section>
+      ${cartaoSequencia(dados)}
       <section class="vidro cartao">
         <h2>Evolução</h2>
         <ol class="ranks">${evolucao}</ol>
