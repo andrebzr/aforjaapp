@@ -7,6 +7,7 @@ import { prepararSom, bipes, vibrar } from "./timer.js";
 import { manterTelaLigada } from "./tela.js";
 import { faiscasNoBotao } from "./faiscas.js";
 import { xpDaCorrida } from "./xp.js";
+import { recordesDaNovaCorrida, htmlCartaoRecordes } from "./recordes.js";
 import { estadoCorrida, htmlCheckPanturrilha, htmlSinaisAlerta, acaoPanturrilha } from "./panturrilha.js";
 
 const icones = {
@@ -438,6 +439,14 @@ function htmlAtiva(c) {
 function htmlFim(c) {
   const ms = decorrido(c);
   const etapa = CORRIDA_ETAPAS[c.etapa - 1];
+  // Recordes que esta corrida bate (comparando com as corridas já salvas).
+  const recordes = recordesDaNovaCorrida(ler(), {
+    distancia: c.usarGPS ? c.distancia : null,
+    duracao: ms / 1000,
+    livre: c.livre,
+    etapa: c.etapa,
+    blocos: c.livre ? 0 : blocosCompletos(c),
+  });
   return `
     <div class="resumo">
       <header class="resumo-topo">
@@ -452,6 +461,8 @@ function htmlFim(c) {
         <div class="vidro"><strong>${c.usarGPS ? ritmoTexto(c.distancia, ms) : "–"}</strong><span>ritmo /km</span></div>
       </div>
       <div class="lista-cartoes">
+        ${htmlCartaoRecordes(recordes)}
+        ${recordes.length ? `<p class="nota resumo-explica">Toque em “Salvar corrida” para guardar ${recordes.length > 1 ? "os recordes" : "o recorde"}.</p>` : ""}
         <section class="vidro cartao">
           <h2>Amanhã: check da panturrilha</h2>
           <p>O app vai perguntar se a panturrilha doeu. A resposta decide se você avança de etapa.</p>

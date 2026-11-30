@@ -1,6 +1,8 @@
 // Faíscas de forja: pontinhos que saltam em leque e caem.
 
 const cores = ["#C6FF3D", "#C6FF3D", "#E9FFB0", "#FFC93D"];
+/** Faíscas douradas (recorde pessoal). */
+export const CORES_RECORDE = ["#FFC93D", "#FFE08A", "#FFC93D", "#C6FF3D"];
 
 export function menosMovimento() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -10,7 +12,7 @@ export function menosMovimento() {
 export function criarFaiscas(caixa, quantidade, opcoes = {}) {
   const {
     atraso = 0.4, atrasoVariacao = 0.35, distancia = 50, distanciaVariacao = 70, leque = 1.1,
-    tamanho = 2, tamanhoVariacao = 3,
+    tamanho = 2, tamanhoVariacao = 3, paleta = cores,
   } = opcoes;
   for (let i = 0; i < quantidade; i++) {
     const faisca = document.createElement("span");
@@ -22,13 +24,13 @@ export function criarFaiscas(caixa, quantidade, opcoes = {}) {
     faisca.style.setProperty("--t", `${tamanho + Math.random() * tamanhoVariacao}px`);
     faisca.style.setProperty("--dur", `${0.6 + Math.random() * 0.5}s`);
     faisca.style.setProperty("--atraso", `${atraso + Math.random() * atrasoVariacao}s`);
-    faisca.style.setProperty("--cor", cores[i % cores.length]);
+    faisca.style.setProperty("--cor", paleta[i % paleta.length]);
     caixa.appendChild(faisca);
   }
 }
 
 /** Faíscas saindo do centro de um botão (ao concluir uma série). */
-export function faiscasNoBotao(botao, quantidade = 28) {
+export function faiscasNoBotao(botao, quantidade = 28, paleta = cores) {
   if (menosMovimento()) return;
   const r = botao.getBoundingClientRect();
   const caixa = document.createElement("div");
@@ -38,7 +40,7 @@ export function faiscasNoBotao(botao, quantidade = 28) {
   caixa.style.top = `${r.top + r.height / 2}px`;
   document.body.appendChild(caixa);
   criarFaiscas(caixa, quantidade, {
-    atraso: 0, atrasoVariacao: 0.1, distancia: 70, distanciaVariacao: 110, leque: 1.5, tamanho: 3.5, tamanhoVariacao: 4,
+    atraso: 0, atrasoVariacao: 0.1, distancia: 70, distanciaVariacao: 110, leque: 1.5, tamanho: 3.5, tamanhoVariacao: 4, paleta,
   });
   setTimeout(() => caixa.remove(), 1500);
 }

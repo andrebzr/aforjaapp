@@ -68,12 +68,13 @@ export function tanqueAberto() {
 
 /**
  * Abre o tanque.
- * opcoes: { fim (data em ms), total (s), titulo, proximo, aoAjustar(fim, total), aoFechar(motivo) }
+ * opcoes: { fim (data em ms), total (s), titulo, proximo, destaque (ex.: novo recorde), aoAjustar(fim, total), aoFechar(motivo) }
  */
 export function abrirTanque(opcoes) {
   fecharTanque("trocado");
 
   const textos = `
+    ${opcoes.destaque ? `<p class="tanque-destaque">${opcoes.destaque}</p>` : ""}
     <p class="tanque-titulo">${opcoes.titulo}</p>
     <p class="tanque-tempo">0:00</p>
     ${opcoes.proximo ? `<p class="tanque-proximo">${opcoes.proximo}</p>` : ""}`;

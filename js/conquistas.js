@@ -1,7 +1,8 @@
 // Conquistas: calculadas a partir do que está registrado.
 // Uma vez desbloqueada, a conquista fica guardada com a data (dados.conquistas).
 import { ler, salvar, isoData, deIso, somarDias } from "./dados.js";
-import { CORRIDA_ETAPAS, AGUA_META_ML, SONO_META } from "./plano.js";
+import { AGUA_META_ML, SONO_META } from "./plano.js";
+import { contarRecordes, minutosSemParar } from "./recordes.js";
 
 /* ============================================================
    Ajudantes
@@ -29,29 +30,6 @@ export function diasAtivos(dados) {
     ...(dados.corridas ?? []).map((c) => c.data),
     ...(dados.alongamentos ?? []),
   ];
-}
-
-/** Minutos correndo sem parar numa corrida. */
-function minutosSemParar(c) {
-  if (c.livre) return (c.duracao ?? 0) / 60;
-  const etapa = CORRIDA_ETAPAS[(c.etapa ?? 1) - 1];
-  return (c.blocos ?? 0) >= 1 && etapa ? etapa.correr : 0;
-}
-
-/** Recordes: cada vez que a maior carga de um exercício foi superada. */
-export function contarRecordes(dados) {
-  const maior = {};
-  let recordes = 0;
-  const ordem = [...(dados.historico ?? [])].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : (a.inicio ?? 0) - (b.inicio ?? 0)));
-  for (const t of ordem) {
-    for (const e of t.exercicios) {
-      const carga = Math.max(0, ...e.series.map((s) => s.carga ?? 0));
-      if (!carga) continue;
-      if (maior[e.nome] !== undefined && carga > maior[e.nome]) recordes++;
-      maior[e.nome] = Math.max(maior[e.nome] ?? 0, carga);
-    }
-  }
-  return recordes;
 }
 
 /** Melhor proporção "carga atual / primeira carga" entre os exercícios. */
@@ -133,7 +111,7 @@ export const CONQUISTAS = [
   },
   {
     id: "forca-10-recordes", categoria: "forca", nome: "10 recordes",
-    descricao: "Superar sua maior carga 10 vezes.",
+    descricao: "Bater 10 recordes pessoais na musculação.",
     progresso: (d) => {
       const n = contarRecordes(d);
       return { atual: Math.min(10, n), meta: 10, texto: `${Math.min(10, n)} de 10` };
